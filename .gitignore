@@ -1,0 +1,21 @@
+node_modules/
+.vercel/
+.DS_Store
+Thumbs.db
+
+# Legacy/unused files superseded by the self-contained index.html (kept locally, not tracked)
+/app.js
+/components.js
+/storage.js
+/utils.js
+/styles.css
+
+# Outdated v2/TIPS manual, kept locally only
+/Manual de Usuario - CMR RH.pdf
+
+# Old folder replaced by "INSUMOS SR" (kept locally as backup, not tracked)
+/INSUMOS TIPS/
+
+# Excluded when copying INSUMOS TIPS -> INSUMOS SR
+/INSUMOS SR/backend/
+/INSUMOS SR/.vscode/

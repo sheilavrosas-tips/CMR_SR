@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INSUMOS TIPS | Gestión Administrativa</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Pantalla de Activación -->
+    <div id="activation-screen" class="overlay">
+        <div class="activation-card">
+            <div class="brand">
+                <i data-lucide="shield-check"></i>
+                <h1>INSUMOS TIPS</h1>
+            </div>
+            <p class="activation-subtitle">Sistema de Control Administrativo</p>
+            <p class="activation-desc">Ingresa tu número de serie para activar el sistema.</p>
+            <form id="activation-form">
+                <input type="text" id="serial-number" placeholder="XXXX-XXXX-XXXX" required autocomplete="off">
+                <button type="submit">Activar Sistema</button>
+            </form>
+            <p class="error-msg hidden" id="activation-error">Número de serie incorrecto. Inténtalo de nuevo.</p>
+        </div>
+    </div>
+
+    <!-- Layout Principal -->
+    <div id="app-container" class="hidden">
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <div class="logo-icon"><i data-lucide="box"></i></div>
+                <div class="logo-text">
+                    <span class="logo-title">TIPS Admin</span>
+                    <span class="logo-sub">Gestión Interna</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <span class="nav-section-label">Principal</span>
+                <a href="#" class="nav-item active" data-view="dashboard">
+                    <i data-lucide="layout-dashboard"></i><span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" data-view="insumos">
+                    <i data-lucide="package"></i><span>Insumos</span>
+                </a>
+                <a href="#" class="nav-item" data-view="subscripciones">
+                    <i data-lucide="repeat"></i><span>Suscripciones</span>
+                </a>
+
+                <span class="nav-section-label">Control</span>
+                <a href="#" class="nav-item" data-view="calendario">
+                    <i data-lucide="calendar"></i><span>Calendario</span>
+                </a>
+                <a href="#" class="nav-item" data-view="alertas">
+                    <i data-lucide="bell"></i>
+                    <span>Alertas</span>
+                    <span class="nav-badge hidden" id="alert-count">0</span>
+                </a>
+                <a href="#" class="nav-item" data-view="historial">
+                    <i data-lucide="history"></i><span>Historial</span>
+                </a>
+
+                <span class="nav-section-label">Análisis</span>
+                <a href="#" class="nav-item" data-view="reportes">
+                    <i data-lucide="bar-chart-3"></i><span>Reportes</span>
+                </a>
+                <a href="#" class="nav-item" data-view="configuracion">
+                    <i data-lucide="settings"></i><span>Configuración</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-user">
+                <img src="https://ui-avatars.com/api/?name=Admin+TIPS&background=2563eb&color=fff" alt="User" id="user-avatar">
+                <div class="user-info">
+                    <span class="user-name" id="sidebar-username">Administrador</span>
+                    <span class="user-role">Control Interno</span>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-header">
+                <div class="header-left">
+                    <h2 id="view-title">Dashboard</h2>
+                    <span id="view-subtitle" class="view-subtitle">Resumen ejecutivo del sistema</span>
+                </div>
+                <div class="header-right">
+                    <div class="search-wrap">
+                        <i data-lucide="search" class="search-icon"></i>
+                        <input type="text" class="search-input" placeholder="Buscar registros...">
+                    </div>
+                    <button class="btn-new" id="btn-add-any">
+                        <i data-lucide="plus"></i>
+                        <span>Nuevo</span>
+                    </button>
+                    <button class="btn-icon-header" id="alert-bell" title="Ver alertas" onclick="App.setView('alertas')">
+                        <i data-lucide="bell"></i>
+                        <span class="bell-badge hidden" id="bell-count">0</span>
+                    </button>
+                </div>
+            </header>
+
+            <div id="view-container"></div>
+        </main>
+    </div>
+
+    <!-- Modal -->
+    <div id="modal-container" class="overlay hidden"></div>
+
+    <script src="storage.js"></script>
+    <script src="components.js"></script>
+    <script src="export.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

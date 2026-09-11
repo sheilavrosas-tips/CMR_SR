@@ -1,0 +1,2892 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CMR · SR Consulting · Recursos Humanos</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<style>
+/* ===== THEME VARIABLES ===== */
+:root {
+  --sr-blue: #0d2d6b;
+  --sr-orange: #f47920;
+  --sr-light: #e8eef8;
+}
+body.theme-dark {
+  --bg: #0a0f1e;
+  --surface: #111827;
+  --surface2: #1a2540;
+  --border: #243058;
+  --accent: #f47920;
+  --accent2: #0d2d6b;
+  --accent-light: rgba(244,121,32,.15);
+  --green: #2dd4a0;
+  --yellow: #f7c84f;
+  --red: #f76b6b;
+  --blue: #4f8ef7;
+  --text: #e8eef8;
+  --text2: #8b91b0;
+  --text3: #4a5278;
+  --nav-active-bg: rgba(244,121,32,.12);
+  --nav-active-text: #f47920;
+  --nav-active-border: #f47920;
+}
+body.theme-light {
+  --bg: #f0f4fb;
+  --surface: #ffffff;
+  --surface2: #e8eef8;
+  --border: #c8d6ee;
+  --accent: #f47920;
+  --accent2: #0d2d6b;
+  --accent-light: rgba(244,121,32,.1);
+  --green: #18936e;
+  --yellow: #c9910a;
+  --red: #d94343;
+  --blue: #1a5dc5;
+  --text: #0d1b3e;
+  --text2: #3a4a70;
+  --text3: #7a8aaa;
+  --nav-active-bg: rgba(244,121,32,.1);
+  --nav-active-text: #e06b10;
+  --nav-active-border: #f47920;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 15px; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  transition: background .2s, color .2s;
+}
+
+/* === SIDEBAR === */
+#sidebar {
+  width: 250px; min-height: 100vh;
+  background: var(--sr-blue);
+  display: flex; flex-direction: column;
+  position: fixed; top:0; left:0; bottom:0; z-index:100;
+}
+#sidebar-logo {
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid rgba(255,255,255,.12);
+}
+.sr-logo-text {
+  display: flex; align-items: center; gap: 10px;
+}
+.sr-logo-badge {
+  background: var(--sr-orange);
+  color: #fff;
+  font-family: 'Bebas Neue', cursive;
+  font-size: 1.5rem;
+  letter-spacing: .06em;
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+.sr-logo-full {
+  font-size: .7rem;
+  color: rgba(255,255,255,.7);
+  line-height: 1.3;
+  max-width: 130px;
+}
+.sr-logo-full strong { color: #fff; display: block; font-size: .76rem; }
+#sidebar nav { flex:1; padding: 10px 0; overflow-y:auto; }
+.nav-section {
+  font-size: .62rem; color: rgba(255,255,255,.4);
+  text-transform: uppercase; letter-spacing: .1em;
+  padding: 12px 20px 4px;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 20px; cursor: pointer;
+  color: rgba(255,255,255,.65);
+  font-size: .82rem;
+  border-left: 3px solid transparent;
+  transition: all .15s;
+}
+.nav-item:hover { background: rgba(255,255,255,.08); color: #fff; }
+.nav-item.active { background: rgba(244,121,32,.2); color: var(--sr-orange); border-left-color: var(--sr-orange); }
+.nav-item svg { width:16px; height:16px; flex-shrink:0; }
+#sidebar-footer {
+  padding: 12px 20px;
+  border-top: 1px solid rgba(255,255,255,.1);
+  font-size: .7rem; color: rgba(255,255,255,.4);
+}
+
+/* === MAIN === */
+#main { margin-left:250px; flex:1; min-height:100vh; display:flex; flex-direction:column; }
+#topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 24px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top:0; z-index:50;
+}
+#topbar h2 { font-size:.95rem; font-weight:600; }
+#topbar-right { display:flex; align-items:center; gap:10px; }
+.theme-toggle {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 20px; padding: 4px 12px;
+  font-size: .72rem; color: var(--text2);
+  cursor: pointer; display:flex; align-items:center; gap:5px;
+  transition: all .15s;
+}
+.theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
+#content { flex:1; padding:22px 24px; }
+
+/* === BUTTONS === */
+.btn {
+  display:inline-flex; align-items:center; gap:6px;
+  padding:7px 15px; border-radius:8px;
+  font-size:.8rem; font-family:'DM Sans',sans-serif; font-weight:500;
+  cursor:pointer; border:none; transition:all .15s;
+}
+.btn-primary { background:var(--accent); color:#fff; }
+.btn-primary:hover { opacity:.88; }
+.btn-navy { background:var(--sr-blue); color:#fff; }
+.btn-navy:hover { opacity:.88; }
+.btn-secondary { background:var(--surface2); color:var(--text2); border:1px solid var(--border); }
+.btn-secondary:hover { background:var(--border); color:var(--text); }
+.btn-green { background:var(--green); color:#fff; }
+.btn-green:hover { opacity:.88; }
+.btn-red { background:var(--red); color:#fff; }
+.btn-red:hover { opacity:.88; }
+.btn-sm { padding:5px 12px; font-size:.76rem; }
+.btn-xs { padding:3px 8px; font-size:.7rem; }
+
+/* === SECTIONS === */
+.section { display:none; }
+.section.active { display:block; }
+
+/* === CARDS === */
+.card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:12px; padding:18px; margin-bottom:16px;
+}
+.card-title {
+  font-size:.8rem; font-weight:600; color:var(--text2);
+  text-transform:uppercase; letter-spacing:.06em;
+  margin-bottom:14px; display:flex; align-items:center; gap:7px;
+}
+
+/* === GRID === */
+.grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; }
+.grid-4 { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+@media(max-width:900px){.grid-2,.grid-3,.grid-4{grid-template-columns:1fr 1fr;}}
+@media(max-width:600px){.grid-2,.grid-3,.grid-4{grid-template-columns:1fr;}}
+
+/* === FORMS === */
+.form-group { margin-bottom:11px; }
+.form-group label { display:block; font-size:.73rem; color:var(--text2); margin-bottom:4px; font-weight:500; }
+.form-control {
+  width:100%; background:var(--surface2); border:1px solid var(--border);
+  border-radius:8px; color:var(--text); padding:7px 11px;
+  font-size:.82rem; font-family:'DM Sans',sans-serif; outline:none;
+  transition:border .15s;
+}
+.form-control:focus { border-color:var(--accent); }
+select.form-control option { background:var(--surface2); }
+textarea.form-control { resize:vertical; }
+
+/* === DROPZONE === */
+.dropzone {
+  border:2px dashed var(--border); border-radius:10px;
+  padding:18px; text-align:center; cursor:pointer;
+  position:relative; transition:all .15s;
+}
+.dropzone:hover, .dropzone.drag-over { border-color:var(--accent); background:var(--accent-light); }
+.dropzone input { position:absolute; inset:0; opacity:0; cursor:pointer; }
+.dropzone p { font-size:.76rem; color:var(--text3); }
+.dz-icon { font-size:1.6rem; margin-bottom:4px; }
+.file-name { font-size:.73rem; color:var(--green); margin-top:5px; }
+
+/* === TABLE === */
+.table-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; font-size:.79rem; }
+thead tr { background:var(--surface2); }
+th { padding:9px 11px; text-align:left; color:var(--text2); font-weight:600; font-size:.7rem; text-transform:uppercase; letter-spacing:.05em; white-space:nowrap; }
+td { padding:8px 11px; border-bottom:1px solid var(--border); color:var(--text); vertical-align:middle; }
+tr:last-child td { border-bottom:none; }
+tr:hover td { background:var(--accent-light); }
+.badge { display:inline-block; padding:2px 8px; border-radius:20px; font-size:.68rem; font-weight:600; }
+.badge-green { background:rgba(45,212,160,.15); color:var(--green); }
+.badge-yellow { background:rgba(247,200,79,.15); color:var(--yellow); }
+.badge-red { background:rgba(247,107,107,.15); color:var(--red); }
+.badge-blue { background:rgba(79,142,247,.15); color:var(--blue); }
+.badge-orange { background:rgba(244,121,32,.15); color:var(--accent); }
+.badge-navy { background:rgba(13,45,107,.2); color:#4f8ef7; }
+
+/* === STAT CARDS === */
+.stat-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:12px; padding:16px;
+  display:flex; flex-direction:column; gap:5px;
+  border-top:3px solid var(--accent);
+}
+.stat-label { font-size:.68rem; color:var(--text3); text-transform:uppercase; letter-spacing:.06em; }
+.stat-value { font-size:1.55rem; font-weight:700; }
+.stat-sub { font-size:.7rem; color:var(--text2); }
+
+/* === MODAL === */
+.modal-overlay {
+  display:none; position:fixed; inset:0;
+  background:rgba(0,0,0,.6); z-index:300;
+  align-items:center; justify-content:center;
+}
+.modal-overlay.open { display:flex; }
+.modal {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:16px; padding:26px;
+  width:90%; max-width:720px; max-height:90vh; overflow-y:auto;
+  box-shadow:0 20px 60px rgba(0,0,0,.4); position:relative;
+}
+.modal-title {
+  font-size:1.05rem; font-weight:700; color:var(--text);
+  margin-bottom:16px;
+  display:flex; align-items:center; justify-content:space-between;
+  padding-bottom:12px; border-bottom:1px solid var(--border);
+}
+.modal-close {
+  background:none; border:none; color:var(--text3);
+  cursor:pointer; font-size:1.1rem; padding:3px 7px;
+  border-radius:6px; transition:background .15s;
+}
+.modal-close:hover { background:var(--border); color:var(--text); }
+
+/* === TABS === */
+.tabs { display:flex; gap:2px; margin-bottom:16px; border-bottom:1px solid var(--border); }
+.tab-btn {
+  padding:7px 15px; font-size:.77rem; font-family:'DM Sans',sans-serif;
+  background:none; border:none; color:var(--text2); cursor:pointer;
+  border-bottom:2px solid transparent; margin-bottom:-1px;
+  transition:color .15s, border .15s; white-space:nowrap;
+}
+.tab-btn.active { color:var(--accent); border-bottom-color:var(--accent); }
+.tab-content { display:none; }
+.tab-content.active { display:block; }
+
+/* === AVATAR === */
+.avatar {
+  width:34px; height:34px; border-radius:50%;
+  background:var(--sr-blue); display:flex; align-items:center; justify-content:center;
+  font-size:.74rem; font-weight:700; color:#fff; flex-shrink:0; overflow:hidden;
+}
+.avatar img { width:100%; height:100%; object-fit:cover; }
+.avatar-lg { width:68px; height:68px; font-size:1.1rem; }
+
+/* === PHOTO UPLOAD === */
+.photo-upload-area {
+  width:90px; height:90px; border-radius:50%;
+  border:2px dashed var(--border); display:flex; flex-direction:column;
+  align-items:center; justify-content:center; cursor:pointer;
+  position:relative; overflow:hidden; transition:border .15s;
+}
+.photo-upload-area:hover { border-color:var(--accent); }
+.photo-upload-area input { position:absolute; inset:0; opacity:0; cursor:pointer; }
+.photo-upload-area img { width:100%; height:100%; object-fit:cover; position:absolute; }
+.photo-upload-area p { font-size:.62rem; color:var(--text3); text-align:center; z-index:1; }
+
+/* === SEARCH === */
+.search-bar {
+  display:flex; align-items:center; gap:9px;
+  background:var(--surface2); border:1px solid var(--border);
+  border-radius:8px; padding:6px 11px;
+}
+.search-bar input {
+  background:none; border:none; outline:none;
+  color:var(--text); font-size:.82rem; flex:1; font-family:'DM Sans',sans-serif;
+}
+.search-bar input::placeholder { color:var(--text3); }
+
+/* === WORKER ROW === */
+.worker-row { display:flex; align-items:center; gap:10px; }
+.worker-info .name { font-size:.82rem; font-weight:600; }
+.worker-info .sub { font-size:.7rem; color:var(--text3); }
+
+/* === BAR CHART === */
+.bar-chart { display:flex; flex-direction:column; gap:7px; }
+.bar-row { display:flex; align-items:center; gap:9px; font-size:.74rem; }
+.bar-label { width:130px; color:var(--text2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.bar-track { flex:1; height:9px; background:var(--surface2); border-radius:20px; overflow:hidden; }
+.bar-fill { height:100%; border-radius:20px; transition:width .6s; }
+.bar-val { width:30px; text-align:right; color:var(--text); font-weight:600; }
+
+/* === INFO BOX === */
+.info-box {
+  background:var(--surface2); border-left:3px solid var(--accent);
+  border-radius:0 8px 8px 0; padding:9px 12px;
+  font-size:.76rem; color:var(--text2); margin-bottom:10px;
+}
+.info-box strong { color:var(--text); }
+.prima-box {
+  background:rgba(244,121,32,.08); border:1px solid rgba(244,121,32,.3);
+  border-radius:8px; padding:10px 14px; margin-top:8px;
+}
+.prima-row { display:flex; justify-content:space-between; font-size:.76rem; color:var(--text2); margin-bottom:3px; }
+.prima-row strong { color:var(--accent); }
+.prima-total { font-size:.9rem; font-weight:700; color:var(--accent); margin-top:6px; padding-top:6px; border-top:1px solid rgba(244,121,32,.2); }
+
+/* === TOAST === */
+#toast {
+  position:fixed; bottom:22px; right:22px;
+  padding:11px 18px; border-radius:10px;
+  font-size:.8rem; font-weight:600; display:none; z-index:999;
+  box-shadow:0 6px 24px rgba(0,0,0,.4);
+}
+</style>
+</head>
+<body class="theme-dark">
+
+<!-- LOGIN OVERLAY -->
+<div id="login-overlay" style="position: fixed; inset: 0; background: var(--bg); z-index: 9999; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(10px);">
+    <div class="card" style="width: 400px; text-align: center;">
+        <h2 style="margin-bottom: 24px;">CMR RH v3</h2>
+        <form id="login-form">
+            <div class="form-group" style="text-align: left;">
+                <label>Usuario</label>
+                <input type="text" id="login-user" class="form-control" required>
+            </div>
+            <div class="form-group" style="text-align: left; margin-bottom: 24px;">
+                <label>Contraseña</label>
+                <input type="password" id="login-pass" class="form-control" required>
+            </div>
+            <p id="login-error" style="color: var(--red); display: none; margin-bottom: 16px; font-size: 0.9rem;">Credenciales incorrectas</p>
+            <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">Ingresar</button>
+        </form>
+    </div>
+</div>
+<script>
+    document.getElementById('login-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        var user = document.getElementById('login-user').value.trim().toUpperCase();
+        var pass = document.getElementById('login-pass').value.trim().toUpperCase();
+        
+        if (user === 'TAMAL' && pass === 'DEELOTE') {
+            document.getElementById('login-overlay').style.display = 'none';
+            document.getElementById('login-error').style.display = 'none';
+        } else {
+            document.getElementById('login-error').style.display = 'block';
+        }
+    });
+</script>
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+  <div id="sidebar-logo">
+    <div class="sr-logo-text">
+      <div class="sr-logo-badge">SR</div>
+      <div class="sr-logo-full">
+        <strong>SR Consulting</strong>
+        Recursos Humanos
+      </div>
+    </div>
+    <div style="margin-top:10px;font-size:.68rem;color:rgba(255,255,255,.4)">CMR · Recursos Humanos v3</div>
+  </div>
+  <nav>
+    <div class="nav-section">Principal</div>
+    <div class="nav-item active" onclick="navigate('dashboard')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Dashboard
+    </div>
+    <div class="nav-section">Trabajadores</div>
+    <div class="nav-item" onclick="navigate('trabajadores')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      Expedientes
+    </div>
+    <div class="nav-section">Gestión</div>
+    <div class="nav-item" onclick="navigate('vacaciones')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Vacaciones
+    </div>
+    <div class="nav-item" onclick="navigate('renunciables')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      Renunciables
+    </div>
+    <div class="nav-item" onclick="navigate('comisiones')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      Comisiones
+    </div>
+    <div class="nav-item" onclick="navigate('descuentos')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+      Descuentos / Actas
+    </div>
+    <div class="nav-item" onclick="navigate('documentos')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      Permisos / Docs
+    </div>
+    <div class="nav-section">Nómina · Insumos</div>
+    <div class="nav-item" onclick="navigate('nomina')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="6" y1="15" x2="10" y2="15"/></svg>
+      Nómina
+    </div>
+    <div class="nav-item" onclick="navigate('insumos')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+      Insumos
+    </div>
+    <div class="nav-section">Reportes</div>
+    <div class="nav-item" onclick="navigate('metricas')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Métricas
+    </div>
+    <div class="nav-section">Sistema</div>
+    <div class="nav-item" onclick="navigate('configuracion')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Configuración
+    </div>
+  </nav>
+  <div id="sidebar-footer">SR Consulting · v3.0</div>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+  <div id="topbar">
+    <h2 id="topbar-title">Dashboard Principal</h2>
+    <div id="topbar-right">
+      <button class="theme-toggle" id="salary-eye-btn" onclick="toggleSalaryVisibility()" title="Mostrar/Ocultar salarios">
+        <span id="salary-eye-icon">🙈</span> <span id="salary-eye-label">Salarios Ocultos</span>
+      </button>
+      <button class="theme-toggle" onclick="toggleTheme()">
+        <span id="theme-icon">☀️</span> <span id="theme-label">Modo Claro</span>
+      </button>
+      <span style="font-size:.75rem;color:var(--text3)" id="topbar-rrhh-name"></span>
+    </div>
+  </div>
+  <div id="content">
+
+    <!-- DASHBOARD -->
+    <div id="s-dashboard" class="section active">
+      <div class="grid-4" id="dash-stats"></div>
+      <div class="grid-3" style="margin-top:16px">
+        <div class="card">
+          <div class="card-title">📋 Resumen de Movimientos</div>
+          <div class="bar-chart" id="dash-mov"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">🎂 Cumpleaños este Mes</div>
+          <div id="dash-cumples"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">🎉 Aniversarios Laborales</div>
+          <div id="dash-aniversarios"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TRABAJADORES -->
+    <div id="s-trabajadores" class="section">
+      <div style="display:flex;gap:10px;margin-bottom:14px;align-items:center">
+        <div class="search-bar" style="flex:1">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="worker-search" placeholder="Buscar por nombre, NSS o puesto..." oninput="renderWorkerList()">
+        </div>
+        <button class="btn btn-primary" onclick="openNewWorkerModal()">+ Nuevo Trabajador</button>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Trabajador</th><th>NSS</th><th>Ingreso</th><th>Alta IMSS</th><th>Salario/Día</th><th>Antigüedad</th><th>Vacaciones LFT</th><th>Acciones</th></tr></thead>
+            <tbody id="workers-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- VACACIONES -->
+    <div id="s-vacaciones" class="section">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">📅 Solicitar Vacaciones</div>
+          <div class="form-group"><label>Trabajador</label>
+            <select class="form-control" id="vac-worker" onchange="updateVacInfo()"></select>
+          </div>
+          <div id="vac-info" class="info-box" style="display:none"></div>
+          <div id="vac-prima-preview" class="prima-box" style="display:none"></div>
+          <div class="grid-2">
+            <div class="form-group"><label>Fecha Inicio</label>
+              <input type="date" class="form-control" id="vac-inicio" onchange="updateVacCalc()">
+            </div>
+            <div class="form-group"><label>Fecha Fin</label>
+              <input type="date" class="form-control" id="vac-fin" onchange="updateVacCalc()">
+            </div>
+          </div>
+          <div id="vac-dias-lab" style="font-size:.76rem;color:var(--green);margin-bottom:8px;display:none"></div>
+          <div class="form-group"><label>Jefe que autoriza</label>
+            <select class="form-control" id="vac-jefe"></select>
+          </div>
+          <div class="form-group">
+            <label>Prima Vacacional Pagada</label>
+            <div style="display:flex;gap:8px;align-items:center">
+              <select class="form-control" id="vac-prima-pagada" style="flex:1">
+                <option value="no">No pagada aún</option>
+                <option value="si">Sí pagada</option>
+              </select>
+            </div>
+          </div>
+          <div id="vac-prima-pago-campos" style="display:none">
+            <div class="grid-2">
+              <div class="form-group"><label>Monto Prima Pagado ($)</label>
+                <input type="number" class="form-control" id="vac-monto-prima" placeholder="0.00">
+              </div>
+              <div class="form-group"><label>Fecha de Pago</label>
+                <input type="date" class="form-control" id="vac-fecha-pago-prima">
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+            <button class="btn btn-navy" onclick="solicitarVacaciones()">Registrar Solicitud</button>
+            <button class="btn btn-primary" onclick="descargarPermisoVacaciones()">⬇ Descargar Permiso</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">📊 Saldo Vacaciones (LFT Vigente)</div>
+          <div style="font-size:.7rem;color:var(--text3);margin-bottom:10px">Reforma Vacaciones Dignas — vigente desde Jan 2023</div>
+          <div class="bar-chart" id="vac-bar-chart"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Historial de Vacaciones</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Trabajador</th><th>Inicio</th><th>Fin</th><th>Días Lab.</th><th>Jefe Autoriza</th><th>Prima Vac.</th><th>Pagada</th><th>Fecha Pago</th><th>Acciones</th></tr></thead>
+            <tbody id="vac-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- RENUNCIABLES -->
+    <div id="s-renunciables" class="section">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">📝 Registrar Permiso Renunciable</div>
+          <div class="form-group"><label>Trabajador</label><select class="form-control" id="ren-worker"></select></div>
+          <div class="grid-2">
+            <div class="form-group"><label>Fecha Inicio</label><input type="date" class="form-control" id="ren-inicio"></div>
+            <div class="form-group"><label>Fecha Fin</label><input type="date" class="form-control" id="ren-fin"></div>
+          </div>
+          <div class="form-group"><label>Motivo</label><input type="text" class="form-control" id="ren-motivo" placeholder="Motivo de la ausencia..."></div>
+          <div class="form-group"><label>Jefe que autoriza</label><select class="form-control" id="ren-jefe"></select></div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-navy" onclick="registrarRenunciable()">Registrar</button>
+            <button class="btn btn-primary" onclick="descargarPermisoRenunciable()">⬇ Descargar Formato</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Días Renunciables Usados (año actual)</div>
+          <div class="bar-chart" id="ren-bar-chart"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Historial Renunciables</div>
+        <div class="table-wrap"><table><thead><tr><th>Trabajador</th><th>Inicio</th><th>Fin</th><th>Días</th><th>Motivo</th><th>Jefe</th><th>Acciones</th></tr></thead>
+          <tbody id="ren-tbody"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- COMISIONES -->
+    <div id="s-comisiones" class="section">
+      <div class="card">
+        <div class="card-title">🚗 Nueva Comisión de Trabajo</div>
+        <div class="grid-3">
+          <div class="form-group"><label>Fecha de Salida</label><input type="date" class="form-control" id="com-salida"></div>
+          <div class="form-group"><label>Fecha de Regreso</label><input type="date" class="form-control" id="com-regreso"></div>
+          <div class="form-group"><label>Ciudad</label><input type="text" class="form-control" id="com-ciudad" placeholder="Ciudad destino"></div>
+          <div class="form-group"><label>Estado</label><input type="text" class="form-control" id="com-estado" placeholder="Estado"></div>
+          <div class="form-group"><label>Empresa Visitada</label><input type="text" class="form-control" id="com-empresa" placeholder="Nombre de la empresa"></div>
+          <div class="form-group"><label>Vehículo</label>
+            <select class="form-control" id="com-vehiculo">
+              <option value="">Seleccionar...</option>
+              <option>CRETA</option><option>FRISON</option><option>KIA</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Monto Total ($)</label><input type="number" class="form-control" id="com-monto" placeholder="0.00"></div>
+          <div class="form-group" style="grid-column:span 2">
+            <label>Trabajadores (Ctrl + clic para varios)</label>
+            <select class="form-control" id="com-workers" multiple size="4"></select>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:6px">
+          <button class="btn btn-navy" onclick="registrarComision()">Registrar Comisión</button>
+          <button class="btn btn-primary" onclick="descargarComision()">⬇ Descargar Formato</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Historial de Comisiones</div>
+        <div class="table-wrap"><table><thead><tr><th>Trabajadores</th><th>Salida</th><th>Regreso</th><th>Días</th><th>Ciudad</th><th>Estado</th><th>Empresa</th><th>Vehículo</th><th>Monto</th><th>Acciones</th></tr></thead>
+          <tbody id="com-tbody"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- DESCUENTOS -->
+    <div id="s-descuentos" class="section">
+      <div class="tabs" id="desc-tabs">
+        <button class="tab-btn active" onclick="switchTab('desc','ausencia',this)">Descuento por Ausencia</button>
+        <button class="tab-btn" onclick="switchTab('desc','castigo',this)">Castigo / Suspensión</button>
+        <button class="tab-btn" onclick="switchTab('desc','acta',this)">Acta Administrativa</button>
+      </div>
+      <div id="desc-tab-ausencia" class="tab-content active">
+        <div class="card">
+          <div class="card-title">💸 Descuento por Ausencia</div>
+          <div class="grid-3">
+            <div class="form-group"><label>Trabajador</label><select class="form-control" id="aus-worker"></select></div>
+            <div class="form-group"><label>Fecha</label><input type="date" class="form-control" id="aus-fecha"></div>
+            <div class="form-group"><label>Días</label><input type="number" class="form-control" id="aus-dias" min="1" value="1"></div>
+            <div class="form-group" style="grid-column:span 3"><label>Motivo</label><input type="text" class="form-control" id="aus-motivo" placeholder="Descripción..."></div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-navy" onclick="registrarDescuento('ausencia')">Registrar</button>
+            <button class="btn btn-primary" onclick="descargarDescuento('ausencia')">⬇ Descargar</button>
+          </div>
+        </div>
+        <div class="card"><div class="card-title">Historial Ausencias</div>
+          <div class="table-wrap"><table><thead><tr><th>Trabajador</th><th>Fecha</th><th>Días</th><th>Motivo</th><th>Acciones</th></tr></thead><tbody id="aus-tbody"></tbody></table></div>
+        </div>
+      </div>
+      <div id="desc-tab-castigo" class="tab-content">
+        <div class="card">
+          <div class="card-title">⚠️ Castigo / Suspensión</div>
+          <div class="grid-3">
+            <div class="form-group"><label>Trabajador</label><select class="form-control" id="cas-worker"></select></div>
+            <div class="form-group"><label>Fecha Inicio</label><input type="date" class="form-control" id="cas-inicio"></div>
+            <div class="form-group"><label>Días Suspensión</label><input type="number" class="form-control" id="cas-dias" min="1" value="1"></div>
+            <div class="form-group" style="grid-column:span 3"><label>Causa</label><input type="text" class="form-control" id="cas-causa" placeholder="Causa..."></div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-navy" onclick="registrarDescuento('castigo')">Registrar</button>
+            <button class="btn btn-primary" onclick="descargarDescuento('castigo')">⬇ Descargar</button>
+          </div>
+        </div>
+        <div class="card"><div class="card-title">Historial Suspensiones</div>
+          <div class="table-wrap"><table><thead><tr><th>Trabajador</th><th>Inicio</th><th>Días</th><th>Causa</th><th>Acciones</th></tr></thead><tbody id="cas-tbody"></tbody></table></div>
+        </div>
+      </div>
+      <div id="desc-tab-acta" class="tab-content">
+        <div class="card">
+          <div class="card-title">📄 Acta Administrativa</div>
+          <div class="grid-2">
+            <div class="form-group"><label>Trabajador</label><select class="form-control" id="acta-worker"></select></div>
+            <div class="form-group"><label>Fecha</label><input type="date" class="form-control" id="acta-fecha"></div>
+            <div class="form-group"><label>Tipo de Acta</label>
+              <select class="form-control" id="acta-tipo">
+                <option>Llamada de atención</option>
+                <option>Apercibimiento</option>
+                <option>Sanción económica</option>
+                <option>Suspensión sin goce de sueldo</option>
+                <option>Terminación de contrato</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Testigos</label><input type="text" class="form-control" id="acta-testigos" placeholder="Nombres..."></div>
+            <div class="form-group" style="grid-column:span 2"><label>Descripción de hechos</label>
+              <textarea class="form-control" id="acta-hechos" rows="3" placeholder="Descripción detallada..."></textarea>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-navy" onclick="registrarDescuento('acta')">Registrar</button>
+            <button class="btn btn-primary" onclick="descargarDescuento('acta')">⬇ Descargar Acta</button>
+          </div>
+        </div>
+        <div class="card"><div class="card-title">Historial Actas</div>
+          <div class="table-wrap"><table><thead><tr><th>Trabajador</th><th>Fecha</th><th>Tipo</th><th>Hechos</th><th>Acciones</th></tr></thead><tbody id="acta-tbody"></tbody></table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DOCUMENTOS -->
+    <div id="s-documentos" class="section">
+      <div class="card">
+        <div class="card-title">📂 Subir Documento Firmado</div>
+        <div class="grid-3">
+          <div class="form-group"><label>Trabajador</label><select class="form-control" id="doc-worker"></select></div>
+          <div class="form-group"><label>Tipo de Documento</label>
+            <select class="form-control" id="doc-tipo">
+              <option>Responsiva de Equipo</option><option>Firma de Políticas</option>
+              <option>Reglamento Interno</option><option>Acuerdo de Privacidad</option><option>Otro</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Fecha de Firma</label><input type="date" class="form-control" id="doc-fecha"></div>
+        </div>
+        <div class="form-group"><label>Descripción</label><input type="text" class="form-control" id="doc-desc" placeholder="Descripción del documento..."></div>
+        <div class="dropzone" id="doc-dropzone"
+          ondragover="doDragOver(event,'doc-dropzone')"
+          ondragleave="doDragLeave('doc-dropzone')"
+          ondrop="doDrop(event,'doc-dropzone','doc-file-input','doc-filename')">
+          <div class="dz-icon">📎</div>
+          <p>Arrastra el documento aquí o haz clic para seleccionar</p>
+          <p style="font-size:.66rem;color:var(--text3)">PDF, JPG, PNG, DOCX</p>
+          <input type="file" id="doc-file-input" accept=".pdf,.jpg,.jpeg,.png,.docx">
+          <div class="file-name" id="doc-filename"></div>
+        </div>
+        <button class="btn btn-navy" style="margin-top:12px" onclick="registrarDocumento()">Guardar Documento</button>
+      </div>
+      <div class="card"><div class="card-title">Documentos Registrados</div>
+        <div class="table-wrap"><table><thead><tr><th>Trabajador</th><th>Tipo</th><th>Fecha</th><th>Descripción</th><th>Archivo</th></tr></thead>
+        <tbody id="doc-tbody"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- NOMINA -->
+    <div id="s-nomina" class="section">
+      <div class="card">
+        <div class="card-title">🧾 Maquilar Nómina</div>
+        <div class="grid-4">
+          <div class="form-group"><label>Trabajador</label><select class="form-control" id="nom-worker"></select></div>
+          <div class="form-group"><label>Año</label><input type="number" class="form-control" id="nom-anio" value="2026"></div>
+          <div class="form-group"><label>Mes</label>
+            <select class="form-control" id="nom-mes">
+              <option value="1">Enero</option><option value="2">Febrero</option><option value="3">Marzo</option>
+              <option value="4">Abril</option><option value="5">Mayo</option><option value="6">Junio</option>
+              <option value="7">Julio</option><option value="8">Agosto</option><option value="9">Septiembre</option>
+              <option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Quincena</label>
+            <select class="form-control" id="nom-quincena">
+              <option value="1">1ª Quincena (1–15)</option>
+              <option value="2">2ª Quincena (16–fin de mes)</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-navy" onclick="cargarPeriodoNomina()">Cargar Periodo</button>
+        <div id="nom-periodo-info" class="info-box" style="display:none;margin-top:10px"></div>
+      </div>
+
+      <div id="nom-calc-wrap" style="display:none">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">➕ Percepciones</div>
+            <div class="prima-row"><span>Salario base del periodo</span><strong id="nom-out-base">—</strong></div>
+            <div class="form-group" style="margin-top:10px"><label>Horas de Tiempo Extra</label>
+              <input type="number" min="0" step="0.5" class="form-control" id="nom-horas-extra" value="0" oninput="actualizarCalculosNomina()">
+            </div>
+            <div class="prima-row"><span>Monto tiempo extra (doble)</span><strong id="nom-out-extra">—</strong></div>
+            <div class="form-group" style="margin-top:10px"><label>Días de Comisión de Trabajo</label>
+              <input type="number" min="0" step="1" class="form-control" id="nom-dias-comision" value="0" oninput="actualizarCalculosNomina()">
+            </div>
+            <div style="font-size:.68rem;color:var(--text3);margin-top:-6px;margin-bottom:6px">Auto-detectados de Comisiones · 1 día = 1 día extra pagado al salario mínimo zona centro (<span id="nom-salmin-label">$315.04</span>)</div>
+            <div class="prima-row"><span>Monto comisiones</span><strong id="nom-out-comision">—</strong></div>
+            <div class="form-group" style="margin-top:10px"><label>Reembolsos ($)</label>
+              <input type="number" min="0" step="0.01" class="form-control" id="nom-reembolsos" value="0" oninput="actualizarCalculosNomina()">
+            </div>
+            <div class="form-group" style="margin-top:10px;display:flex;align-items:center;gap:8px">
+              <input type="checkbox" id="nom-aguinaldo-check" onchange="actualizarCalculosNomina()" style="width:16px;height:16px">
+              <label style="margin-bottom:0">¿Aplica Aguinaldo en este recibo?</label>
+            </div>
+            <div id="nom-aguinaldo-campos" style="display:none">
+              <div class="form-group"><label>Días de Aguinaldo (15 a 20 días)</label>
+                <select class="form-control" id="nom-aguinaldo-dias" onchange="actualizarCalculosNomina()">
+                  <option value="15">15 días (mínimo LFT)</option><option value="16">16 días</option>
+                  <option value="17">17 días</option><option value="18">18 días</option>
+                  <option value="19">19 días</option><option value="20">20 días</option>
+                </select>
+              </div>
+              <div class="prima-row"><span>Monto aguinaldo (proporcional)</span><strong id="nom-out-aguinaldo">—</strong></div>
+            </div>
+            <div class="form-group" style="margin-top:10px;display:flex;align-items:center;gap:8px">
+              <input type="checkbox" id="nom-prima-check" onchange="actualizarCalculosNomina()" style="width:16px;height:16px">
+              <label style="margin-bottom:0">¿Aplica Prima Vacacional en este recibo?</label>
+            </div>
+            <div id="nom-prima-campos" style="display:none">
+              <div class="form-group"><label>Monto Prima Vacacional Pendiente ($)</label>
+                <input type="number" min="0" step="0.01" class="form-control" id="nom-prima-monto" value="0" oninput="actualizarCalculosNomina()">
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">➖ Deducciones</div>
+            <div class="form-group"><label>Días de Ausencia (del periodo)</label>
+              <input type="number" min="0" step="1" class="form-control" id="nom-dias-ausencia" value="0" oninput="actualizarCalculosNomina()">
+            </div>
+            <div style="font-size:.68rem;color:var(--text3);margin-top:-6px;margin-bottom:6px">Auto-detectados del módulo Descuentos/Ausencias</div>
+            <div class="prima-row"><span>Monto descuento ausencia</span><strong id="nom-out-ausencia">—</strong></div>
+            <div class="form-group" style="margin-top:10px"><label>Retardos del Mes</label>
+              <input type="number" min="0" step="1" class="form-control" id="nom-retardos" value="0" oninput="actualizarCalculosNomina()">
+            </div>
+            <div style="font-size:.68rem;color:var(--text3);margin-top:-6px;margin-bottom:6px" id="nom-retardos-nota">Cada 3 retardos = 1 día de descuento</div>
+            <div class="prima-row"><span>Monto descuento retardos</span><strong id="nom-out-retardos">—</strong></div>
+            <div class="form-group" style="margin-top:10px"><label>Horas Descontadas</label>
+              <input type="number" min="0" step="0.5" class="form-control" id="nom-horas-desc" value="0" oninput="actualizarCalculosNomina()">
+            </div>
+            <div class="prima-row"><span>Monto descuento horas</span><strong id="nom-out-horas">—</strong></div>
+            <div style="margin-top:10px">
+              <label style="display:block;font-size:.73rem;color:var(--text2);margin-bottom:4px;font-weight:500">Préstamos de Caja Activos</label>
+              <div id="nom-prestamos-list" style="font-size:.76rem;color:var(--text3)">Selecciona un trabajador y carga el periodo.</div>
+            </div>
+            <div class="prima-row"><span>Monto descuento préstamo</span><strong id="nom-out-prestamo">—</strong></div>
+            <div class="form-group" style="margin-top:10px"><label>Retenciones Otras ($)</label>
+              <input type="number" min="0" step="0.01" class="form-control" id="nom-retenciones" value="0" oninput="actualizarCalculosNomina()">
+            </div>
+            <div class="form-group"><label>Descripción de Retenciones</label>
+              <input type="text" class="form-control" id="nom-retenciones-desc" placeholder="Ej. Pensión alimenticia, infonavit...">
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="display:flex;justify-content:space-between;align-items:center">
+            <span>📊 Resultado de Nómina</span>
+            <button class="btn btn-secondary btn-xs" onclick="unlockSalariesFlow()">👁 Ver Montos</button>
+          </div>
+          <div class="grid-3">
+            <div class="stat-card" style="border-top-color:var(--green)"><div class="stat-label">Total Percepciones</div><div class="stat-value" style="color:var(--green)" id="nom-tot-percepciones">—</div></div>
+            <div class="stat-card" style="border-top-color:var(--red)"><div class="stat-label">Total Deducciones</div><div class="stat-value" style="color:var(--red)" id="nom-tot-deducciones">—</div></div>
+            <div class="stat-card" style="border-top-color:var(--accent)"><div class="stat-label">Neto a Pagar</div><div class="stat-value" style="color:var(--accent)" id="nom-tot-neto">—</div></div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+            <button class="btn btn-navy" onclick="registrarNomina()">Guardar Nómina</button>
+            <button class="btn btn-primary" onclick="descargarNominaPDF()">⬇ Descargar PDF Recibo (requiere PIN)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Historial de Nóminas Procesadas</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Trabajador</th><th>Periodo</th><th>Percepciones</th><th>Deducciones</th><th>Neto</th><th>Acciones</th></tr></thead>
+            <tbody id="nom-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- INSUMOS -->
+    <div id="s-insumos" class="section">
+      <div class="tabs" id="ins-tabs">
+        <button class="tab-btn active" onclick="switchTab('ins','dashboard',this)">Dashboard</button>
+        <button class="tab-btn" onclick="switchTab('ins','insumos',this)">Insumos</button>
+        <button class="tab-btn" onclick="switchTab('ins','suscripciones',this)">Suscripciones</button>
+        <button class="tab-btn" onclick="switchTab('ins','alertas',this)">Alertas</button>
+        <button class="tab-btn" onclick="switchTab('ins','historial',this)">Historial</button>
+        <button class="tab-btn" onclick="switchTab('ins','reportes',this)">Reportes</button>
+      </div>
+
+      <div id="ins-tab-dashboard" class="tab-content active">
+        <div class="grid-4" id="ins-dash-stats"></div>
+        <div class="card" style="margin-top:16px">
+          <div class="card-title">⏳ Próximos Vencimientos</div>
+          <div class="table-wrap">
+            <table><thead><tr><th>Registro</th><th>Categoría</th><th>Fecha</th><th>Estado</th><th>Monto</th></tr></thead>
+            <tbody id="ins-dash-tbody"></tbody></table>
+          </div>
+        </div>
+      </div>
+
+      <div id="ins-tab-insumos" class="tab-content">
+        <div class="card">
+          <div class="card-title" id="ins-form-title">📦 Nuevo Insumo</div>
+          <input type="hidden" id="ins-i-id">
+          <div class="grid-3">
+            <div class="form-group"><label>Nombre *</label><input type="text" class="form-control" id="ins-i-nombre"></div>
+            <div class="form-group"><label>Categoría *</label><input type="text" class="form-control" id="ins-i-categoria"></div>
+            <div class="form-group"><label>Monto Estimado ($)</label><input type="number" min="0" step="0.01" class="form-control" id="ins-i-monto"></div>
+            <div class="form-group"><label>Próxima Fecha *</label><input type="date" class="form-control" id="ins-i-fecha"></div>
+            <div class="form-group"><label>Frecuencia</label>
+              <select class="form-control" id="ins-i-frecuencia">
+                <option>Semanal</option><option>Mensual</option><option>Bimestral</option><option>Trimestral</option><option>Semestral</option><option>Anual</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Responsable</label><input type="text" class="form-control" id="ins-i-responsable"></div>
+            <div class="form-group"><label>Proveedor</label><input type="text" class="form-control" id="ins-i-proveedor"></div>
+            <div class="form-group"><label>Prioridad</label>
+              <select class="form-control" id="ins-i-prioridad"><option>Alta</option><option selected>Media</option><option>Baja</option></select>
+            </div>
+            <div class="form-group"><label>Estado</label>
+              <select class="form-control" id="ins-i-estado"><option>Pendiente</option><option>En proceso</option><option>Completado</option><option>Cancelado</option></select>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-navy" onclick="guardarInsumo()">Guardar Insumo</button>
+            <button class="btn btn-secondary" onclick="limpiarFormInsumo()">Cancelar Edición</button>
+          </div>
+        </div>
+        <div class="card"><div class="card-title">Insumos Registrados</div>
+          <div class="table-wrap"><table><thead><tr><th>Nombre</th><th>Categoría</th><th>Próx. Fecha</th><th>Estado</th><th>Monto</th><th>Responsable</th><th>Acciones</th></tr></thead>
+          <tbody id="ins-tbody"></tbody></table></div>
+        </div>
+      </div>
+
+      <div id="ins-tab-suscripciones" class="tab-content">
+        <div class="card">
+          <div class="card-title" id="sus-form-title">🔁 Nueva Suscripción</div>
+          <input type="hidden" id="sus-i-id">
+          <div class="grid-3">
+            <div class="form-group"><label>Nombre *</label><input type="text" class="form-control" id="sus-i-nombre"></div>
+            <div class="form-group"><label>Categoría *</label><input type="text" class="form-control" id="sus-i-categoria"></div>
+            <div class="form-group"><label>Monto ($)</label><input type="number" min="0" step="0.01" class="form-control" id="sus-i-monto"></div>
+            <div class="form-group"><label>Próxima Fecha *</label><input type="date" class="form-control" id="sus-i-fecha"></div>
+            <div class="form-group"><label>Frecuencia</label>
+              <select class="form-control" id="sus-i-frecuencia">
+                <option>Semanal</option><option>Mensual</option><option>Bimestral</option><option>Trimestral</option><option>Semestral</option><option>Anual</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Moneda</label><select class="form-control" id="sus-i-moneda"><option>MXN</option><option>USD</option><option>EUR</option></select></div>
+            <div class="form-group"><label>Método de Pago</label><input type="text" class="form-control" id="sus-i-metodo"></div>
+            <div class="form-group"><label>Correo de Pago</label><input type="email" class="form-control" id="sus-i-correo"></div>
+            <div class="form-group"><label>Responsable</label><input type="text" class="form-control" id="sus-i-responsable"></div>
+            <div class="form-group"><label>Proveedor</label><input type="text" class="form-control" id="sus-i-proveedor"></div>
+            <div class="form-group"><label>Prioridad</label>
+              <select class="form-control" id="sus-i-prioridad"><option>Alta</option><option selected>Media</option><option>Baja</option></select>
+            </div>
+            <div class="form-group"><label>Estado</label>
+              <select class="form-control" id="sus-i-estado"><option>Pendiente</option><option>En proceso</option><option>Pagado</option><option>Cancelado</option></select>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-navy" onclick="guardarSuscripcion()">Guardar Suscripción</button>
+            <button class="btn btn-secondary" onclick="limpiarFormSuscripcion()">Cancelar Edición</button>
+          </div>
+        </div>
+        <div class="card"><div class="card-title">Suscripciones Registradas</div>
+          <div class="table-wrap"><table><thead><tr><th>Servicio</th><th>Categoría</th><th>Próx. Pago</th><th>Frecuencia</th><th>Monto</th><th>Responsable</th><th>Estado</th><th>Acciones</th></tr></thead>
+          <tbody id="sus-tbody"></tbody></table></div>
+        </div>
+      </div>
+
+      <div id="ins-tab-alertas" class="tab-content">
+        <div class="card"><div class="card-title">🔔 Alertas (Vencidos y Próximos 7 días)</div>
+          <div id="ins-alertas-body"></div>
+        </div>
+      </div>
+
+      <div id="ins-tab-historial" class="tab-content">
+        <div class="card"><div class="card-title">🗂️ Historial de Compras y Pagos</div>
+          <div class="table-wrap"><table><thead><tr><th>Registro</th><th>Tipo</th><th>Fecha</th><th>Monto</th><th>Responsable</th></tr></thead>
+          <tbody id="ins-hist-tbody"></tbody></table></div>
+        </div>
+      </div>
+
+      <div id="ins-tab-reportes" class="tab-content">
+        <div class="grid-3" id="ins-rep-stats"></div>
+        <div class="card" style="margin-top:16px">
+          <div class="card-title">📈 Gasto Estimado por Categoría</div>
+          <div class="bar-chart" id="ins-rep-bar"></div>
+        </div>
+        <button class="btn btn-primary" style="margin-top:14px" onclick="exportarInsumosCSV()">⬇ Exportar CSV</button>
+      </div>
+    </div>
+
+    <!-- METRICAS -->
+    <div id="s-metricas" class="section">
+      <div class="tabs" id="met-tabs">
+        <button class="tab-btn active" onclick="switchTab('met','ausencias',this)">Ausencias y Retardos</button>
+        <button class="tab-btn" onclick="switchTab('met','vacaciones',this)">Vacaciones</button>
+        <button class="tab-btn" onclick="switchTab('met','comisiones',this)">Comisiones</button>
+      </div>
+      <div id="met-tab-ausencias" class="tab-content active">
+        <div class="grid-4" id="met-stats-aus" style="margin-bottom:16px"></div>
+        <div class="grid-2">
+            <div class="card"><div class="card-title">📊 Ausencias por Trabajador</div><div class="bar-chart" id="met-bar-aus"></div></div>
+            <div class="card"><div class="card-title">⏰ Retardos por Trabajador</div><div class="bar-chart" id="met-bar-ret"></div></div>
+        </div>
+        <div class="card" style="margin-top: 16px;"><div class="card-title">🚫 Suspensiones por Trabajador</div><div class="bar-chart" id="met-bar-sus"></div></div>
+      </div>
+      <div id="met-tab-vacaciones" class="tab-content">
+        <div class="card"><div class="card-title">🏖️ Balance de Vacaciones por Trabajador</div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Trabajador</th><th>Días Tomados</th><th>Días Restantes</th><th>Total LFT</th></tr></thead>
+              <tbody id="met-table-vac"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div id="met-tab-comisiones" class="tab-content">
+        <div class="grid-4" id="met-stats-com" style="margin-bottom:16px"></div>
+        <div class="card"><div class="card-title">🚗 Días de Comisión por Trabajador (año actual)</div><div class="bar-chart" id="met-bar-com"></div></div>
+      </div>
+    </div>
+
+    <!-- CONFIGURACION -->
+    <div id="s-configuracion" class="section">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">🎨 Apariencia</div>
+          <div class="form-group"><label>Tema del Sistema</label>
+            <div style="display:flex;gap:10px;margin-top:6px">
+              <button class="btn btn-secondary" id="btn-dark" onclick="setTheme('dark')" style="flex:1">🌙 Tema Oscuro</button>
+              <button class="btn btn-secondary" id="btn-light" onclick="setTheme('light')" style="flex:1">☀️ Tema Claro</button>
+            </div>
+          </div>
+          <div style="margin-top:14px;padding:12px;background:var(--surface2);border-radius:8px;font-size:.76rem;color:var(--text2)">
+            <strong style="color:var(--text)">Colores corporativos SR Consulting</strong><br>
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <span style="background:#0d2d6b;color:#fff;padding:4px 12px;border-radius:4px;font-size:.7rem">Azul Navy #0D2D6B</span>
+              <span style="background:#f47920;color:#fff;padding:4px 12px;border-radius:4px;font-size:.7rem">Naranja #F47920</span>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">👤 Responsable de RR.HH.</div>
+          <div class="form-group"><label>Nombre completo del responsable de RRHH</label>
+            <input type="text" class="form-control" id="cfg-rrhh-nombre" placeholder="Ej. Lic. María García López">
+          </div>
+          <div class="form-group"><label>Cargo / Puesto</label>
+            <input type="text" class="form-control" id="cfg-rrhh-puesto" placeholder="Ej. Responsable de Recursos Humanos">
+          </div>
+          <button class="btn btn-primary" onclick="guardarConfig()" style="margin-top:6px">Guardar Configuración</button>
+          <div id="cfg-saved-msg" style="display:none;margin-top:8px;font-size:.74rem;color:var(--green)">✔ Configuración guardada</div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">🔒 Seguridad de Salarios</div>
+          <div class="info-box">Los salarios y montos derivados quedan ocultos (••••) en toda la app hasta que se ingrese el PIN de 4 dígitos con el ícono 🙈 de la barra superior.</div>
+          <div class="form-group"><label>PIN Actual (para confirmar el cambio)</label>
+            <input type="password" class="form-control" id="cfg-pin-actual" inputmode="numeric" maxlength="4" placeholder="••••">
+          </div>
+          <div class="grid-2">
+            <div class="form-group"><label>Nuevo PIN (4 dígitos)</label>
+              <input type="password" class="form-control" id="cfg-pin-nuevo" inputmode="numeric" maxlength="4" placeholder="••••">
+            </div>
+            <div class="form-group"><label>Confirmar Nuevo PIN</label>
+              <input type="password" class="form-control" id="cfg-pin-nuevo2" inputmode="numeric" maxlength="4" placeholder="••••">
+            </div>
+          </div>
+          <button class="btn btn-navy" onclick="cambiarSalaryPin()">Cambiar PIN</button>
+          <div id="cfg-pin-msg" style="display:none;margin-top:8px;font-size:.74rem"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">💵 Salario Mínimo (Zona Centro / Resto del País)</div>
+          <div class="info-box">Se usa para pagar el día extra por cada día de comisión de trabajo en la pestaña <strong>Nómina</strong>. Valor oficial 2026: $315.04 MXN/día.</div>
+          <div class="form-group"><label>Salario Mínimo Diario ($)</label>
+            <input type="number" step="0.01" class="form-control" id="cfg-salario-min" placeholder="315.04">
+          </div>
+          <button class="btn btn-primary" onclick="guardarSalarioMin()">Guardar</button>
+          <div id="cfg-salmin-msg" style="display:none;margin-top:8px;font-size:.74rem;color:var(--green)">✔ Guardado</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">📋 Tabla de Vacaciones LFT Vigente (Vacaciones Dignas — desde 2023)</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Año(s) de Servicio</th><th>Días de Vacaciones</th><th>Prima Vacacional (25%)</th><th>Base Legal</th></tr></thead>
+            <tbody>
+              <tr><td>1 año</td><td><span class="badge badge-green">12 días</span></td><td>25% del salario x 12 días</td><td>Art. 76 LFT</td></tr>
+              <tr><td>2 años</td><td><span class="badge badge-green">14 días</span></td><td>25% del salario x 14 días</td><td>Art. 76 LFT</td></tr>
+              <tr><td>3 años</td><td><span class="badge badge-green">16 días</span></td><td>25% del salario x 16 días</td><td>Art. 76 LFT</td></tr>
+              <tr><td>4 años</td><td><span class="badge badge-green">18 días</span></td><td>25% del salario x 18 días</td><td>Art. 76 LFT</td></tr>
+              <tr><td>5 años</td><td><span class="badge badge-orange">20 días</span></td><td>25% del salario x 20 días</td><td>Art. 76 LFT</td></tr>
+              <tr><td>6–10 años</td><td><span class="badge badge-orange">22 días</span></td><td>25% del salario x 22 días</td><td>Art. 76 LFT</td></tr>
+              <tr><td>11–15 años</td><td><span class="badge badge-orange">24 días</span></td><td>25% del salario x 24 días</td><td>Art. 76 LFT</td></tr>
+              <tr><td>16–20 años</td><td><span class="badge badge-navy">26 días</span></td><td>25% del salario x 26 días</td><td>Art. 76 LFT</td></tr>
+              <tr><td>21–25 años</td><td><span class="badge badge-navy">28 días</span></td><td>25% del salario x 28 días</td><td>Art. 76 LFT</td></tr>
+              <tr><td>26–30 años</td><td><span class="badge badge-navy">30 días</span></td><td>25% del salario x 30 días</td><td>Art. 76 LFT</td></tr>
+              <tr><td>31–35 años</td><td><span class="badge badge-navy">32 días</span></td><td>25% del salario x 32 días</td><td>Art. 76 LFT</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="margin-top:10px;font-size:.72rem;color:var(--text3)">
+          ⚠️ La prima vacacional del 25% se paga en la quincena siguiente al cierre del ciclo anual (Art. 80 LFT). El período vacacional debe tomarse dentro de los 6 meses siguientes al cumpleaños laboral (Art. 81 LFT).
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL TRABAJADOR -->
+<div class="modal-overlay" id="worker-modal">
+  <div class="modal" style="max-width:800px">
+    <div class="modal-title">
+      <span id="worker-modal-title">Nuevo Trabajador</span>
+      <button class="modal-close" onclick="closeModal('worker-modal')">✕</button>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('wm','personal',this)">Personal</button>
+      <button class="tab-btn" onclick="switchTab('wm','laboral',this)">Laboral</button>
+      <button class="tab-btn" onclick="switchTab('wm','documentos',this)">Documentos</button>
+      <button class="tab-btn" onclick="switchTab('wm','prestamos',this)">💰 Préstamos de Caja</button>
+    </div>
+    <div id="wm-tab-personal" class="tab-content active">
+      <div style="display:flex;gap:16px;align-items:flex-start;margin-bottom:12px">
+        <div>
+          <div class="photo-upload-area" onclick="document.getElementById('worker-photo-input').click()">
+            <p>📷<br>Foto</p>
+            <input type="file" id="worker-photo-input" accept="image/*" onchange="previewPhoto(this)" style="display:none">
+            <img id="worker-photo-preview" src="" style="display:none">
+          </div>
+        </div>
+        <div style="flex:1">
+          <div class="grid-2">
+            <div class="form-group"><label>Nombre Completo *</label><input type="text" class="form-control" id="wf-nombre" placeholder="Apellidos Nombre"></div>
+            <div class="form-group"><label>Género</label>
+              <select class="form-control" id="wf-genero"><option value="">Seleccionar</option><option>Masculino</option><option>Femenino</option><option>Otro</option></select>
+            </div>
+            <div class="form-group"><label>Fecha de Nacimiento</label><input type="date" class="form-control" id="wf-nacimiento"></div>
+            <div class="form-group"><label>Tipo de Sangre</label>
+              <select class="form-control" id="wf-sangre"><option value="">Seleccionar</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group"><label>Dirección</label><input type="text" class="form-control" id="wf-direccion" placeholder="Calle, número, colonia, ciudad"></div>
+        <div class="form-group"><label>Teléfono Personal</label><input type="tel" class="form-control" id="wf-telPersonal" placeholder="10 dígitos"></div>
+        <div class="form-group"><label>Teléfono Emergencia</label><input type="tel" class="form-control" id="wf-telEmergencia" placeholder="10 dígitos"></div>
+        <div class="form-group"><label>Persona de Contacto</label><input type="text" class="form-control" id="wf-contacto" placeholder="Nombre y relación"></div>
+        <div class="form-group"><label>Alergias</label><input type="text" class="form-control" id="wf-alergias" placeholder="Especificar o N/A"></div>
+        <div class="form-group"><label>Medicamentos Indicados</label><input type="text" class="form-control" id="wf-medicamentos" placeholder="Especificar o N/A"></div>
+      </div>
+    </div>
+    <div id="wm-tab-laboral" class="tab-content">
+      <div class="grid-2">
+        <div class="form-group"><label>NSS *</label><input type="text" class="form-control" id="wf-nss" placeholder="11 dígitos"></div>
+        <div class="form-group"><label>Fecha de Ingreso *</label><input type="date" class="form-control" id="wf-ingreso"></div>
+        <div class="form-group"><label>Fecha Alta IMSS</label><input type="date" class="form-control" id="wf-imss"></div>
+        <div class="form-group"><label>Salario Diario ($)</label><input type="number" class="form-control" id="wf-salario" placeholder="0.00"></div>
+        <div class="form-group"><label>Correo Personal</label><input type="email" class="form-control" id="wf-emailPersonal" placeholder="correo@ejemplo.com"></div>
+        <div class="form-group"><label>Correo de Trabajo</label><input type="email" class="form-control" id="wf-emailTrabajo" placeholder="correo@srconsulting.com"></div>
+        <div class="form-group"><label>Teléfono de Trabajo</label><input type="tel" class="form-control" id="wf-telTrabajo" placeholder="Ext. o número"></div>
+        <div class="form-group"><label>N° Serie Equipo de Cómputo</label><input type="text" class="form-control" id="wf-serieComputo" placeholder="Número de serie"></div>
+        <div class="form-group"><label>N° Serie Celular</label><input type="text" class="form-control" id="wf-serieCelular" placeholder="IMEI o serie"></div>
+        <div class="form-group"><label>Puesto / Cargo</label><input type="text" class="form-control" id="wf-puesto" placeholder="Puesto laboral"></div>
+      </div>
+    </div>
+    <div id="wm-tab-documentos" class="tab-content">
+      <div class="grid-2">
+        <div><p style="font-size:.74rem;font-weight:600;color:var(--text2);margin-bottom:7px">INE / Identificación</p>
+          <div class="dropzone" id="dz-ine" ondragover="doDragOver(event,'dz-ine')" ondragleave="doDragLeave('dz-ine')" ondrop="doDrop(event,'dz-ine','fi-ine','fn-ine')">
+            <div class="dz-icon">🪪</div><p>Arrastra o haz clic</p><input type="file" id="fi-ine" accept="image/*,.pdf"><div class="file-name" id="fn-ine"></div>
+          </div>
+        </div>
+        <div><p style="font-size:.74rem;font-weight:600;color:var(--text2);margin-bottom:7px">Foto Adicional</p>
+          <div class="dropzone" id="dz-foto" ondragover="doDragOver(event,'dz-foto')" ondragleave="doDragLeave('dz-foto')" ondrop="doDrop(event,'dz-foto','fi-foto','fn-foto')">
+            <div class="dz-icon">📷</div><p>Arrastra o haz clic</p><input type="file" id="fi-foto" accept="image/*"><div class="file-name" id="fn-foto"></div>
+          </div>
+        </div>
+        <div><p style="font-size:.74rem;font-weight:600;color:var(--text2);margin-bottom:7px">Receta Médica</p>
+          <div class="dropzone" id="dz-receta" ondragover="doDragOver(event,'dz-receta')" ondragleave="doDragLeave('dz-receta')" ondrop="doDrop(event,'dz-receta','fi-receta','fn-receta')">
+            <div class="dz-icon">💊</div><p>Arrastra o haz clic</p><input type="file" id="fi-receta" accept="image/*,.pdf"><div class="file-name" id="fn-receta"></div>
+          </div>
+        </div>
+        <div><p style="font-size:.74rem;font-weight:600;color:var(--text2);margin-bottom:7px">Otros Documentos</p>
+          <div class="dropzone" id="dz-otros" ondragover="doDragOver(event,'dz-otros')" ondragleave="doDragLeave('dz-otros')" ondrop="doDrop(event,'dz-otros','fi-otros','fn-otros')">
+            <div class="dz-icon">📄</div><p>Arrastra o haz clic</p><input type="file" id="fi-otros" accept="image/*,.pdf,.docx"><div class="file-name" id="fn-otros"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="wm-tab-prestamos" class="tab-content">
+      <div id="wm-prestamos-body"></div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;padding-top:14px;border-top:1px solid var(--border)">
+      <button class="btn btn-secondary" onclick="closeModal('worker-modal')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveWorker()">Guardar Trabajador</button>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="modal-overlay" id="detail-modal">
+  <div class="modal" style="max-width:900px">
+    <div class="modal-title">
+      <span id="detail-title">Expediente</span>
+      <button class="modal-close" onclick="closeModal('detail-modal')">✕</button>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('dw','ficha',this)">Ficha</button>
+      <button class="tab-btn" onclick="switchTab('dw','prestamos',this)">💰 Préstamos de Caja</button>
+    </div>
+    <div id="dw-tab-ficha" class="tab-content active">
+      <div id="detail-body"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
+        <button class="btn btn-primary" onclick="exportWorkerExcel()">⬇ Exportar Excel</button>
+        <button class="btn btn-secondary" onclick="closeModal('detail-modal')">Cerrar</button>
+      </div>
+    </div>
+    <div id="dw-tab-prestamos" class="tab-content">
+      <div id="prestamos-body"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PIN SALARIOS -->
+<div class="modal-overlay" id="pin-modal">
+  <div class="modal" style="max-width:340px">
+    <div class="modal-title">
+      <span id="pin-modal-title">🔒 Ingresa el PIN</span>
+      <button class="modal-close" onclick="closeModal('pin-modal')">✕</button>
+    </div>
+    <form id="pin-form" onsubmit="return submitPinModal(event)">
+      <div class="form-group">
+        <label id="pin-modal-label">PIN de 4 dígitos</label>
+        <input type="password" class="form-control" id="pin-modal-input" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" style="letter-spacing:.4em;text-align:center;font-size:1.1rem" required>
+      </div>
+      <p id="pin-modal-error" style="color:var(--red);font-size:.76rem;display:none;margin-bottom:8px">PIN incorrecto.</p>
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center">Confirmar</button>
+    </form>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ===== SUPABASE =====
+const SUPABASE_URL = 'https://jmevflooaxttqapbigdx.supabase.co';
+const SUPABASE_ANON_KEY = 'PENDING_SUPABASE_ANON_KEY';
+const supabaseClient = (window.supabase && SUPABASE_ANON_KEY !== 'PENDING_SUPABASE_ANON_KEY')
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  : null;
+const SUPABASE_TABLE = 'cmr_data';
+const SUPABASE_ROW_ID = 'main';
+
+async function loadFromSupabase(){
+  if(!supabaseClient) return;
+  try{
+    const { data, error } = await supabaseClient
+      .from(SUPABASE_TABLE).select('data').eq('id', SUPABASE_ROW_ID).maybeSingle();
+    if(error){ console.error('Supabase load error:', error); return; }
+    if(data && data.data){
+      DB = data.data;
+      applyDbDefaults();
+      applyTheme(DB.config.theme||'dark');
+      loadConfig();
+      applySalaryEyeUI();
+      rerenderCurrentSection();
+      renderDashboard();
+      renderWorkerList();
+      populateWorkerSelects();
+    }
+  }catch(e){ console.error('Supabase load exception:', e); }
+}
+
+let _syncDebounceTimer=null;
+async function syncToSupabase(){
+  if(!supabaseClient) return;
+  try{
+    const { error } = await supabaseClient
+      .from(SUPABASE_TABLE)
+      .upsert({ id: SUPABASE_ROW_ID, data: DB, updated_at: new Date().toISOString() });
+    if(error) console.error('Supabase save error:', error);
+  }catch(e){ console.error('Supabase save exception:', e); }
+}
+
+// ===== DB =====
+let DB = {
+  workers:[], vacaciones:[], renunciables:[], comisiones:[],
+  ausencias:[], castigos:[], actas:[], documentos:[],
+  retardos:[], nominas:[], insumos:[], suscripciones:[], historialInsumos:[],
+  config:{ rrhhNombre:'', rrhhPuesto:'Responsable de Recursos Humanos', theme:'dark',
+    salaryPin:'1115', salarioMinZC:315.04, monedaInsumos:'MXN' },
+  _editingWorkerId:null, _detailWorkerId:null
+};
+function save(){
+  localStorage.setItem('sr_cmr_rh', JSON.stringify(DB));
+  clearTimeout(_syncDebounceTimer);
+  _syncDebounceTimer=setTimeout(syncToSupabase, 500);
+}
+function load(){
+  try{
+    const d=localStorage.getItem('sr_cmr_rh') || localStorage.getItem('tips_cmr_rh');
+    if(d) DB=JSON.parse(d);
+  }catch(e){}
+}
+load();
+// ===== MIGRACIÓN / VALORES POR DEFECTO PARA DATOS EXISTENTES =====
+function applyDbDefaults(){
+  DB.retardos=DB.retardos||[]; DB.nominas=DB.nominas||[];
+  DB.insumos=DB.insumos||[]; DB.suscripciones=DB.suscripciones||[]; DB.historialInsumos=DB.historialInsumos||[];
+  DB.config=DB.config||{};
+  if(!DB.config.salaryPin) DB.config.salaryPin='1115';
+  if(!DB.config.salarioMinZC) DB.config.salarioMinZC=315.04;
+  if(!DB.config.monedaInsumos) DB.config.monedaInsumos='MXN';
+  DB.workers.forEach(w=>{ if(!w.prestamos) w.prestamos=[]; });
+}
+applyDbDefaults();
+let salaryVisible=false;
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+function toast(msg, color='#2dd4a0'){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.style.background=color; t.style.color='#fff';
+  t.style.display='block';
+  setTimeout(()=>t.style.display='none',2600);
+}
+
+// ===== THEME =====
+function applyTheme(t){
+  document.body.className='theme-'+(t||'dark');
+  document.getElementById('theme-icon').textContent=t==='light'?'🌙':'☀️';
+  document.getElementById('theme-label').textContent=t==='light'?'Modo Oscuro':'Modo Claro';
+  document.getElementById('btn-dark').className='btn '+(t==='dark'?'btn-primary':'btn-secondary');
+  document.getElementById('btn-light').className='btn '+(t==='light'?'btn-primary':'btn-secondary');
+}
+function setTheme(t){ DB.config.theme=t; save(); applyTheme(t); }
+function toggleTheme(){
+  const t=DB.config.theme==='dark'?'light':'dark';
+  setTheme(t);
+}
+applyTheme(DB.config.theme||'dark');
+
+// ===== VISIBILIDAD DE SALARIOS (OJITO + PIN) =====
+let _pinCallback=null;
+function maskAmt(val){
+  if(salaryVisible) return '$'+Number(val||0).toFixed(2);
+  return '••••••';
+}
+function maskPlain(val){
+  if(salaryVisible) return val;
+  return '••••••';
+}
+function applySalaryEyeUI(){
+  document.getElementById('salary-eye-icon').textContent=salaryVisible?'👁️':'🙈';
+  document.getElementById('salary-eye-label').textContent=salaryVisible?'Salarios Visibles':'Salarios Ocultos';
+}
+function refreshOpenModalsForSalary(){
+  const detailModal=document.getElementById('detail-modal');
+  if(detailModal.classList.contains('open') && DB._detailWorkerId) renderPrestamosTab(DB._detailWorkerId);
+  const workerModal=document.getElementById('worker-modal');
+  if(workerModal.classList.contains('open') && DB._editingWorkerId) renderPrestamosTab(DB._editingWorkerId,'wm-prestamos-body','wmpr');
+}
+function lockSalaries(){
+  salaryVisible=false;
+  applySalaryEyeUI();
+  rerenderCurrentSection();
+  refreshOpenModalsForSalary();
+}
+function unlockSalariesFlow(callback){
+  if(salaryVisible){ if(callback) callback(); return; }
+  openPinModal('Ingresa el PIN para ver montos','PIN de 4 dígitos', pin=>{
+    if(pin===String(DB.config.salaryPin||'1115')){
+      salaryVisible=true;
+      applySalaryEyeUI();
+      rerenderCurrentSection();
+      refreshOpenModalsForSalary();
+      if(callback) callback();
+      return true;
+    }
+    return false;
+  });
+}
+function toggleSalaryVisibility(){
+  if(salaryVisible) lockSalaries();
+  else unlockSalariesFlow();
+}
+function openPinModal(title,label,onSubmit){
+  document.getElementById('pin-modal-title').textContent=title;
+  document.getElementById('pin-modal-label').textContent=label;
+  document.getElementById('pin-modal-input').value='';
+  document.getElementById('pin-modal-error').style.display='none';
+  _pinCallback=onSubmit;
+  openModal('pin-modal');
+  setTimeout(()=>document.getElementById('pin-modal-input').focus(),50);
+}
+function submitPinModal(e){
+  e.preventDefault();
+  const val=document.getElementById('pin-modal-input').value.trim();
+  const ok=_pinCallback?_pinCallback(val):false;
+  if(ok){ closeModal('pin-modal'); _pinCallback=null; }
+  else { document.getElementById('pin-modal-error').style.display='block'; }
+  return false;
+}
+function rerenderCurrentSection(){
+  const active=document.querySelector('.section.active');
+  if(!active) return;
+  const sec=active.id.replace('s-','');
+  refreshSection(sec);
+}
+
+// ===== CONFIG =====
+function guardarConfig(){
+  DB.config.rrhhNombre=document.getElementById('cfg-rrhh-nombre').value.trim();
+  DB.config.rrhhPuesto=document.getElementById('cfg-rrhh-puesto').value.trim();
+  save();
+  document.getElementById('topbar-rrhh-name').textContent=DB.config.rrhhNombre?'RRHH: '+DB.config.rrhhNombre:'';
+  const msg=document.getElementById('cfg-saved-msg');
+  msg.style.display='block'; setTimeout(()=>msg.style.display='none',2500);
+  toast('Configuración guardada');
+}
+function loadConfig(){
+  document.getElementById('cfg-rrhh-nombre').value=DB.config.rrhhNombre||'';
+  document.getElementById('cfg-rrhh-puesto').value=DB.config.rrhhPuesto||'Responsable de Recursos Humanos';
+  document.getElementById('topbar-rrhh-name').textContent=DB.config.rrhhNombre?'RRHH: '+DB.config.rrhhNombre:'';
+  const salMin=document.getElementById('cfg-salario-min');
+  if(salMin) salMin.value=DB.config.salarioMinZC||315.04;
+}
+loadConfig();
+
+// ===== CAMBIO DE PIN DE SALARIOS =====
+function cambiarSalaryPin(){
+  const actual=document.getElementById('cfg-pin-actual').value.trim();
+  const nuevo=document.getElementById('cfg-pin-nuevo').value.trim();
+  const nuevo2=document.getElementById('cfg-pin-nuevo2').value.trim();
+  const msg=document.getElementById('cfg-pin-msg');
+  const showMsg=(text,ok)=>{ msg.style.display='block'; msg.style.color=ok?'var(--green)':'var(--red)'; msg.textContent=text; };
+  if(actual!==String(DB.config.salaryPin||'1115')){ showMsg('❌ El PIN actual es incorrecto.',false); return; }
+  if(!/^[0-9]{4}$/.test(nuevo)){ showMsg('❌ El nuevo PIN debe ser de 4 dígitos (0-9).',false); return; }
+  if(nuevo!==nuevo2){ showMsg('❌ La confirmación no coincide.',false); return; }
+  DB.config.salaryPin=nuevo;
+  save();
+  document.getElementById('cfg-pin-actual').value='';
+  document.getElementById('cfg-pin-nuevo').value='';
+  document.getElementById('cfg-pin-nuevo2').value='';
+  showMsg('✔ PIN actualizado correctamente.',true);
+  toast('PIN de salarios actualizado');
+}
+function guardarSalarioMin(){
+  const val=parseFloat(document.getElementById('cfg-salario-min').value);
+  if(isNaN(val)||val<=0){ alert('Ingresa un salario mínimo válido.'); return; }
+  DB.config.salarioMinZC=val;
+  save();
+  const msg=document.getElementById('cfg-salmin-msg');
+  msg.style.display='block'; setTimeout(()=>msg.style.display='none',2500);
+  toast('Salario mínimo actualizado');
+}
+
+// ===== VACACIONES LFT ACTUALIZADA (Vacaciones Dignas 2023) =====
+function calcVacDays(ingresoDate){
+  if(!ingresoDate) return 0;
+  const today=new Date(), ing=new Date(ingresoDate);
+  if(isNaN(ing.getTime())) return 0;
+  const years=Math.floor((today-ing)/(365.25*24*3600*1000));
+  if(years<1) return 0;
+  if(years<=5) return 10+(years*2);   // 1=12, 2=14, 3=16, 4=18, 5=20
+  if(years<=10) return 22;
+  if(years<=15) return 24;
+  if(years<=20) return 26;
+  if(years<=25) return 28;
+  if(years<=30) return 30;
+  if(years<=35) return 32;
+  return 32;
+}
+function calcPrimaVac(salarioDiario, diasVac){
+  return salarioDiario * diasVac * 0.25;
+}
+function calcFechaPagoPrima(ingresoDate){
+  // Se paga en la quincena siguiente al cierre del ciclo
+  if(!ingresoDate) return null;
+  const ing=new Date(ingresoDate);
+  if(isNaN(ing.getTime())) return null;
+  const today=new Date();
+  const ciclo=new Date(ing);
+  ciclo.setFullYear(today.getFullYear());
+  if(ciclo<today) ciclo.setFullYear(today.getFullYear()+1);
+  // Quincena siguiente: si ciclo cae antes del 15, siguiente quincena es el 15 del mismo mes; si después, el 1 del siguiente mes
+  const d=ciclo.getDate(), m=ciclo.getMonth(), y=ciclo.getFullYear();
+  let pagoDia, pagoMes=m, pagoAno=y;
+  if(d<=15){ pagoDia=15; }
+  else { pagoDia=1; pagoMes=m+1; if(pagoMes>11){pagoMes=0;pagoAno++;} }
+  return new Date(pagoAno, pagoMes, pagoDia).toISOString().slice(0,10);
+}
+
+// Días laborales (lunes a viernes) entre dos fechas
+function calcDiasLaborales(inicio, fin){
+  if(!inicio||!fin) return 0;
+  const s=new Date(inicio), e=new Date(fin);
+  if(s>e) return 0;
+  let count=0, cur=new Date(s);
+  while(cur<=e){
+    const d=cur.getDay();
+    if(d!==0&&d!==6) count++;
+    cur.setDate(cur.getDate()+1);
+  }
+  return count;
+}
+
+function calcVacUsed(workerId){
+  const year=new Date().getFullYear();
+  return DB.vacaciones.filter(v=>v.workerId===workerId&&new Date(v.inicio).getFullYear()===year)
+    .reduce((s,v)=>s+(v.diasLaborales||v.dias||0),0);
+}
+function calcRenUsed(workerId){
+  const year=new Date().getFullYear();
+  return DB.renunciables.filter(r=>r.workerId===workerId&&new Date(r.inicio).getFullYear()===year)
+    .reduce((s,r)=>s+(r.dias||0),0);
+}
+function calcComDias(workerId){
+  const year=new Date().getFullYear();
+  return DB.comisiones.filter(c=>c.workers&&c.workers.includes(workerId)&&new Date(c.salida).getFullYear()===year)
+    .reduce((s,c)=>s+(c.dias||0),0);
+}
+
+function getWorkerById(id){ return DB.workers.find(w=>w.id===id); }
+function getWorkerName(id){ const w=getWorkerById(id); return w?w.nombre:'—'; }
+function initials(n){ if(!n) return '?'; const p=n.trim().split(' '); return (p[0]?.[0]||'')+(p[1]?.[0]||''); }
+function fmt(d){ if(!d) return '—'; const p=d.split('-'); return `${p[2]}/${p[1]}/${p[0]}`; }
+function diffDays(a,b){ return Math.max(0,Math.round((new Date(b)-new Date(a))/86400000)+1); }
+function antigüedad(ingreso){
+  if(!ingreso) return '—';
+  const y=Math.floor((new Date()-new Date(ingreso))/(365.25*24*3600*1000));
+  return y+'a';
+}
+
+// ===== NAVIGATE =====
+const sectionTitles={
+  dashboard:'Dashboard Principal', trabajadores:'Expedientes de Trabajadores',
+  vacaciones:'Control de Vacaciones', renunciables:'Días Renunciables',
+  comisiones:'Comisiones de Trabajo', descuentos:'Descuentos y Actas',
+  documentos:'Permisos y Documentos', nomina:'Nómina', insumos:'Insumos',
+  metricas:'Métricas y Reportes', configuracion:'Configuración del Sistema'
+};
+function navigate(sec){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('s-'+sec).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>{
+    if((n.getAttribute('onclick')||'').includes("'"+sec+"'")) n.classList.add('active');
+  });
+  document.getElementById('topbar-title').textContent=sectionTitles[sec]||sec;
+  if(sec==='configuracion') loadConfig();
+  else refreshSection(sec);
+}
+function refreshSection(sec){
+  if(sec==='dashboard') renderDashboard();
+  else if(sec==='trabajadores') renderWorkerList();
+  else if(sec==='vacaciones') renderVacaciones();
+  else if(sec==='renunciables') renderRenunciables();
+  else if(sec==='comisiones') renderComisiones();
+  else if(sec==='descuentos') renderDescuentos();
+  else if(sec==='documentos') renderDocumentos();
+  else if(sec==='nomina') renderNomina();
+  else if(sec==='insumos') renderInsumosSection();
+  else if(sec==='metricas') renderMetricas();
+}
+
+// ===== TABS =====
+function switchTab(prefix, tab, btn){
+  const scope=btn.closest('.modal')||btn.closest('.section');
+  if(scope){
+    scope.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    scope.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+  }
+  btn.classList.add('active');
+  document.getElementById(`${prefix}-tab-${tab}`).classList.add('active');
+}
+
+// ===== MODAL =====
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+
+// ===== WORKER SELECTS =====
+function populateWorkerSelects(){
+  ['vac-worker','vac-jefe','ren-worker','ren-jefe','com-workers',
+   'aus-worker','cas-worker','acta-worker','doc-worker','nom-worker'].forEach(id=>{
+    const sel=document.getElementById(id); if(!sel) return;
+    const prev=[...sel.selectedOptions].map(o=>o.value);
+    sel.innerHTML=sel.multiple?'':'<option value="">Seleccionar...</option>';
+    DB.workers.forEach(w=>{
+      const opt=document.createElement('option');
+      opt.value=w.id; opt.textContent=w.nombre;
+      if(prev.includes(w.id)) opt.selected=true;
+      sel.appendChild(opt);
+    });
+  });
+}
+
+// ===== WORKERS =====
+function openNewWorkerModal(){
+  DB._editingWorkerId=null;
+  document.getElementById('worker-modal-title').textContent='Nuevo Trabajador';
+  clearWorkerForm(); openModal('worker-modal');
+  const btn=document.querySelector('#worker-modal .tab-btn');
+  if(btn) switchTab('wm','personal',btn);
+  document.getElementById('wm-prestamos-body').innerHTML='<div class="info-box">Guarda el trabajador primero para poder gestionar sus préstamos de caja.</div>';
+}
+function clearWorkerForm(){
+  const ids=['wf-nombre','wf-genero','wf-nacimiento','wf-sangre','wf-direccion','wf-telPersonal',
+    'wf-telEmergencia','wf-contacto','wf-alergias','wf-medicamentos','wf-nss','wf-ingreso',
+    'wf-imss','wf-salario','wf-emailPersonal','wf-emailTrabajo','wf-telTrabajo',
+    'wf-serieComputo','wf-serieCelular','wf-puesto'];
+  ids.forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+  const prev=document.getElementById('worker-photo-preview');
+  if(prev){ prev.style.display='none'; prev.src=''; }
+  ['fn-ine','fn-foto','fn-receta','fn-otros'].forEach(id=>{ const el=document.getElementById(id); if(el) el.textContent=''; });
+}
+function previewPhoto(input){
+  if(input.files&&input.files[0]){
+    const r=new FileReader();
+    r.onload=e=>{ const img=document.getElementById('worker-photo-preview'); img.src=e.target.result; img.style.display='block'; };
+    r.readAsDataURL(input.files[0]);
+  }
+}
+function saveWorker(){
+  const nombre=document.getElementById('wf-nombre').value.trim();
+  if(!nombre){ alert('El nombre es requerido.'); return; }
+  const photo=document.getElementById('worker-photo-preview').src;
+  const getV=id=>document.getElementById(id)?.value||'';
+  const worker={
+    id:DB._editingWorkerId||uid(), nombre,
+    genero:getV('wf-genero'), nacimiento:getV('wf-nacimiento'), sangre:getV('wf-sangre'),
+    direccion:getV('wf-direccion'), telPersonal:getV('wf-telPersonal'), telEmergencia:getV('wf-telEmergencia'),
+    contacto:getV('wf-contacto'), alergias:getV('wf-alergias'), medicamentos:getV('wf-medicamentos'),
+    nss:getV('wf-nss'), ingreso:getV('wf-ingreso'), imss:getV('wf-imss'), salario:getV('wf-salario'),
+    emailPersonal:getV('wf-emailPersonal'), emailTrabajo:getV('wf-emailTrabajo'), telTrabajo:getV('wf-telTrabajo'),
+    serieComputo:getV('wf-serieComputo'), serieCelular:getV('wf-serieCelular'), puesto:getV('wf-puesto'),
+    photo:(photo&&photo.startsWith('data:'))?photo:''
+  };
+  if(DB._editingWorkerId){ const i=DB.workers.findIndex(w=>w.id===DB._editingWorkerId); if(i>=0) DB.workers[i]=worker; }
+  else DB.workers.push(worker);
+  save(); closeModal('worker-modal'); renderWorkerList(); toast('Trabajador guardado');
+}
+function editWorker(id){
+  const w=getWorkerById(id); if(!w) return;
+  DB._editingWorkerId=id;
+  document.getElementById('worker-modal-title').textContent='Editar Trabajador';
+  const map={
+    'wf-nombre':w.nombre,'wf-genero':w.genero,'wf-nacimiento':w.nacimiento,'wf-sangre':w.sangre,
+    'wf-direccion':w.direccion,'wf-telPersonal':w.telPersonal,'wf-telEmergencia':w.telEmergencia,
+    'wf-contacto':w.contacto,'wf-alergias':w.alergias,'wf-medicamentos':w.medicamentos,
+    'wf-nss':w.nss,'wf-ingreso':w.ingreso,'wf-imss':w.imss,'wf-salario':w.salario,
+    'wf-emailPersonal':w.emailPersonal,'wf-emailTrabajo':w.emailTrabajo,'wf-telTrabajo':w.telTrabajo,
+    'wf-serieComputo':w.serieComputo,'wf-serieCelular':w.serieCelular,'wf-puesto':w.puesto
+  };
+  Object.entries(map).forEach(([k,v])=>{ const el=document.getElementById(k); if(el) el.value=v||''; });
+  if(w.photo){ const img=document.getElementById('worker-photo-preview'); img.src=w.photo; img.style.display='block'; }
+  renderPrestamosTab(id,'wm-prestamos-body','wmpr');
+  const btn=document.querySelector('#worker-modal .tab-btn');
+  if(btn) switchTab('wm','personal',btn);
+  openModal('worker-modal');
+}
+function deleteWorker(id){
+  if(!confirm('¿Eliminar este trabajador?')) return;
+  DB.workers=DB.workers.filter(w=>w.id!==id);
+  save(); renderWorkerList(); toast('Eliminado','#f76b6b');
+}
+function renderWorkerList(){
+  const q=(document.getElementById('worker-search')?.value||'').toLowerCase();
+  const tbody=document.getElementById('workers-tbody'); if(!tbody) return;
+  const list=DB.workers.filter(w=>w.nombre.toLowerCase().includes(q)||(w.nss||'').includes(q)||(w.puesto||'').toLowerCase().includes(q));
+  tbody.innerHTML=list.length?list.map(w=>{
+    const years=Math.floor((new Date()-new Date(w.ingreso||0))/(365.25*24*3600*1000));
+    const vT=calcVacDays(w.ingreso), vU=calcVacUsed(w.id), vD=vT-vU;
+    return `<tr>
+      <td><div class="worker-row">
+        <div class="avatar">${w.photo?`<img src="${w.photo}">`:`<span>${initials(w.nombre)}</span>`}</div>
+        <div class="worker-info"><div class="name">${w.nombre}</div><div class="sub">${w.puesto||'Sin puesto'}</div></div>
+      </div></td>
+      <td>${w.nss||'—'}</td><td>${fmt(w.ingreso)}</td><td>${fmt(w.imss)}</td>
+      <td>${maskAmt(w.salario)}</td>
+      <td><span class="badge badge-orange">${antigüedad(w.ingreso)}</span></td>
+      <td><span class="badge ${vD>0?'badge-green':'badge-red'}">${vD}/${vT}d</span></td>
+      <td style="white-space:nowrap">
+        <button class="btn btn-secondary btn-xs" onclick="showWorkerDetail('${w.id}')">👁</button>
+        <button class="btn btn-secondary btn-xs" onclick="editWorker('${w.id}')">✏️</button>
+        <button class="btn btn-red btn-xs" onclick="deleteWorker('${w.id}')">🗑</button>
+      </td>
+    </tr>`;
+  }).join(''):'<tr><td colspan="8" style="text-align:center;color:var(--text3);padding:28px">Sin trabajadores registrados</td></tr>';
+}
+function showWorkerDetail(id){
+  const w=getWorkerById(id); if(!w) return;
+  DB._detailWorkerId=id;
+  const vT=calcVacDays(w.ingreso),vU=calcVacUsed(w.id);
+  const prima=calcPrimaVac(Number(w.salario||0),vT);
+  document.getElementById('detail-title').textContent='Expediente: '+w.nombre;
+  document.getElementById('detail-body').innerHTML=`
+    <div style="display:flex;gap:14px;align-items:center;margin-bottom:14px">
+      <div class="avatar avatar-lg" style="background:var(--sr-blue)">${w.photo?`<img src="${w.photo}">`:`<span>${initials(w.nombre)}</span>`}</div>
+      <div>
+        <div style="font-size:1.05rem;font-weight:700">${w.nombre}</div>
+        <div style="color:var(--text2);font-size:.78rem">${w.puesto||'Sin puesto'} · Antigüedad: ${antigüedad(w.ingreso)}</div>
+        <div style="display:flex;gap:6px;margin-top:5px;flex-wrap:wrap">
+          <span class="badge badge-green">Vacaciones disponibles: ${vT-vU}d</span>
+          <span class="badge badge-orange">Prima Vacacional: ${maskAmt(prima)}</span>
+          <span class="badge badge-yellow">Renunciables: ${calcRenUsed(w.id)}d</span>
+        </div>
+      </div>
+    </div>
+    <div class="grid-2" style="font-size:.76rem">
+      ${dRow('NSS',w.nss)}${dRow('Sangre',w.sangre)}${dRow('Nacimiento',fmt(w.nacimiento))}${dRow('Género',w.genero)}
+      ${dRow('Dirección',w.direccion)}${dRow('Tel. Personal',w.telPersonal)}
+      ${dRow('Tel. Emergencia',w.telEmergencia)}${dRow('Contacto Emergencia',w.contacto)}
+      ${dRow('Alergias',w.alergias)}${dRow('Medicamentos',w.medicamentos)}
+      ${dRow('Fecha Ingreso',fmt(w.ingreso))}${dRow('Alta IMSS',fmt(w.imss))}
+      ${dRow('Salario Diario',maskAmt(w.salario))}${dRow('Correo Personal',w.emailPersonal)}
+      ${dRow('Correo Trabajo',w.emailTrabajo)}${dRow('Tel. Trabajo',w.telTrabajo)}
+      ${dRow('Serie Cómputo',w.serieComputo)}${dRow('Serie Celular',w.serieCelular)}
+    </div>`;
+  renderPrestamosTab(id);
+  const firstTab=document.querySelector('#detail-modal .tab-btn');
+  if(firstTab) switchTab('dw','ficha',firstTab);
+  openModal('detail-modal');
+}
+function dRow(l,v){ return `<div style="background:var(--surface2);border-radius:7px;padding:7px 11px"><div style="color:var(--text3);font-size:.65rem;margin-bottom:1px">${l}</div><div>${v||'—'}</div></div>`; }
+
+// ===== VACACIONES =====
+document.addEventListener('change',function(e){
+  if(e.target.id==='vac-prima-pagada'){
+    document.getElementById('vac-prima-pago-campos').style.display=e.target.value==='si'?'block':'none';
+  }
+});
+function updateVacInfo(){
+  const id=document.getElementById('vac-worker').value;
+  const info=document.getElementById('vac-info');
+  const primaBox=document.getElementById('vac-prima-preview');
+  if(!id){ info.style.display='none'; primaBox.style.display='none'; return; }
+  const w=getWorkerById(id); if(!w) return;
+  const vT=calcVacDays(w.ingreso), vU=calcVacUsed(id), vD=vT-vU;
+  const years=Math.floor((new Date()-new Date(w.ingreso||0))/(365.25*24*3600*1000));
+  const pagoFecha=calcFechaPagoPrima(w.ingreso);
+  const primaTotal=calcPrimaVac(Number(w.salario||0),vT);
+  info.style.display='block';
+  info.innerHTML=`Antigüedad: <strong>${years} año(s)</strong> · Días LFT: <strong>${vT}</strong> · Usados: <strong>${vU}</strong> · Disponibles: <strong style="color:var(--green)">${vD}</strong>`;
+  primaBox.style.display='block';
+  primaBox.innerHTML=`<div style="font-size:.72rem;font-weight:600;color:var(--text2);margin-bottom:6px">💰 Prima Vacacional (Art. 80 LFT)</div>
+    <div class="prima-row"><span>Salario diario</span><strong>${maskAmt(w.salario)}</strong></div>
+    <div class="prima-row"><span>Días de vacaciones generados</span><strong>${vT} días</strong></div>
+    <div class="prima-row"><span>Salario vacacional</span><strong>${maskAmt(Number(w.salario||0)*vT)}</strong></div>
+    <div class="prima-row"><span>Prima (25%)</span><strong style="color:var(--accent)">${maskAmt(primaTotal)}</strong></div>
+    <div class="prima-total">Total Prima Vacacional: ${maskAmt(primaTotal)}</div>
+    <div style="font-size:.68rem;color:var(--text3);margin-top:5px">Pago sugerido en quincena del: <strong style="color:var(--yellow)">${fmt(pagoFecha)}</strong></div>`;
+  updateVacCalc();
+}
+function updateVacCalc(){
+  const inicio=document.getElementById('vac-inicio').value;
+  const fin=document.getElementById('vac-fin').value;
+  const diasDiv=document.getElementById('vac-dias-lab');
+  if(inicio&&fin){
+    const labs=calcDiasLaborales(inicio,fin);
+    diasDiv.style.display='block';
+    diasDiv.textContent=`📅 Días laborales (Lun–Vie): ${labs} días`;
+  } else { diasDiv.style.display='none'; }
+}
+function solicitarVacaciones(){
+  const wId=document.getElementById('vac-worker').value;
+  const inicio=document.getElementById('vac-inicio').value;
+  const fin=document.getElementById('vac-fin').value;
+  const jefeId=document.getElementById('vac-jefe').value;
+  const primaPagada=document.getElementById('vac-prima-pagada').value;
+  const montoPrima=document.getElementById('vac-monto-prima').value;
+  const fechaPago=document.getElementById('vac-fecha-pago-prima').value;
+  if(!wId||!inicio||!fin){ alert('Completa todos los campos.'); return; }
+  const w=getWorkerById(wId);
+  const diasLab=calcDiasLaborales(inicio,fin);
+  const vT=calcVacDays(w.ingreso), vU=calcVacUsed(wId);
+  if(diasLab>vT-vU){ alert(`Sin saldo suficiente. Disponibles: ${vT-vU} días laborales.`); return; }
+  const primaCalc=calcPrimaVac(Number(w.salario||0),vT);
+  DB.vacaciones.push({
+    id:uid(), workerId:wId, inicio, fin,
+    diasLaborales:diasLab,
+    jefeId, primaPagada,
+    montoPrima:primaPagada==='si'?(montoPrima||primaCalc):primaCalc,
+    fechaPago:primaPagada==='si'?fechaPago:(calcFechaPagoPrima(w.ingreso)||'')
+  });
+  save(); renderVacaciones(); toast('Vacaciones registradas');
+}
+function renderVacaciones(){
+  populateWorkerSelects(); updateVacInfo();
+  const tbody=document.getElementById('vac-tbody'); if(!tbody) return;
+  tbody.innerHTML=DB.vacaciones.map(v=>{
+    const w=getWorkerById(v.workerId);
+    const prima=v.montoPrima||calcPrimaVac(Number(w?.salario||0),calcVacDays(w?.ingreso));
+    return `<tr>
+      <td>${getWorkerName(v.workerId)}</td><td>${fmt(v.inicio)}</td><td>${fmt(v.fin)}</td>
+      <td><span class="badge badge-green">${v.diasLaborales||v.dias||0}d lab.</span></td>
+      <td>${getWorkerName(v.jefeId)}</td>
+      <td>${maskAmt(prima)}</td>
+      <td>${v.primaPagada==='si'?'<span class="badge badge-green">✔ Pagada</span>':'<span class="badge badge-yellow">Pendiente</span>'}</td>
+      <td>${v.primaPagada==='si'?fmt(v.fechaPago):('<span style="color:var(--text3);font-size:.7rem">Sugerido: '+fmt(v.fechaPago)+'</span>')}</td>
+      <td><button class="btn btn-primary btn-xs" onclick="printVacacion('${v.id}')">⬇</button>
+          <button class="btn btn-red btn-xs" onclick="deleteRecord('vacaciones','${v.id}',renderVacaciones)">🗑</button></td>
+    </tr>`;
+  }).join('')||'<tr><td colspan="9" style="text-align:center;color:var(--text3)">Sin registros</td></tr>';
+  const chart=document.getElementById('vac-bar-chart');
+  if(chart) chart.innerHTML=DB.workers.map(w=>{
+    const vT=calcVacDays(w.ingreso),vU=calcVacUsed(w.id),pct=vT?Math.round(vU/vT*100):0;
+    return `<div class="bar-row"><span class="bar-label" title="${w.nombre}">${w.nombre.split(' ')[0]}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:var(--accent)"></div></div>
+      <span class="bar-val">${vU}/${vT}</span></div>`;
+  }).join('')||'<p style="color:var(--text3);font-size:.76rem">Sin trabajadores</p>';
+}
+function descargarPermisoVacaciones(){
+  const wId=document.getElementById('vac-worker').value;
+  const inicio=document.getElementById('vac-inicio').value;
+  const fin=document.getElementById('vac-fin').value;
+  const jefeId=document.getElementById('vac-jefe').value;
+  if(!wId||!inicio||!fin){ alert('Completa el formulario.'); return; }
+  const w=getWorkerById(wId), j=getWorkerById(jefeId);
+  const labs=calcDiasLaborales(inicio,fin);
+  const vT=calcVacDays(w?.ingreso), prima=calcPrimaVac(Number(w?.salario||0),vT);
+  const pagoFecha=calcFechaPagoPrima(w?.ingreso);
+  printDoc('PERMISO DE VACACIONES',[
+    ['Trabajador',w?.nombre||'—'],['NSS',w?.nss||'—'],['Puesto',w?.puesto||'—'],
+    ['Período Vacacional',`${fmt(inicio)} al ${fmt(fin)}`],
+    ['Días Laborales (Lun–Vie)',labs+' días hábiles'],
+    ['Vacaciones Generadas (LFT)',vT+' días'],
+    ['Salario Diario','$'+Number(w?.salario||0).toFixed(2)],
+    ['Prima Vacacional (25%)','$'+prima.toFixed(2)],
+    ['Fecha de Pago de Prima',fmt(pagoFecha)],
+    ['Jefe que Autoriza',j?.nombre||'—']
+  ],'El trabajador hace uso de su período vacacional conforme a los artículos 76, 80 y 81 de la Ley Federal del Trabajo.');
+}
+function printVacacion(id){
+  const v=DB.vacaciones.find(x=>x.id===id); if(!v) return;
+  const w=getWorkerById(v.workerId), j=getWorkerById(v.jefeId);
+  const vT=calcVacDays(w?.ingreso), prima=v.montoPrima||calcPrimaVac(Number(w?.salario||0),vT);
+  printDoc('PERMISO DE VACACIONES',[
+    ['Trabajador',w?.nombre||'—'],['NSS',w?.nss||'—'],['Puesto',w?.puesto||'—'],
+    ['Período',`${fmt(v.inicio)} al ${fmt(v.fin)}`],
+    ['Días Laborales',( v.diasLaborales||v.dias||0)+'d hábiles'],
+    ['Prima Vacacional (25%)','$'+Number(prima).toFixed(2)],
+    ['Fecha de Pago de Prima',fmt(v.fechaPago)],
+    ['Prima Pagada',v.primaPagada==='si'?'Sí':'Pendiente'],
+    ['Jefe Autoriza',j?.nombre||'—']
+  ],'');
+}
+
+// ===== RENUNCIABLES =====
+function registrarRenunciable(){
+  const wId=document.getElementById('ren-worker').value;
+  const inicio=document.getElementById('ren-inicio').value;
+  const fin=document.getElementById('ren-fin').value;
+  const motivo=document.getElementById('ren-motivo').value;
+  const jefeId=document.getElementById('ren-jefe').value;
+  if(!wId||!inicio||!fin){ alert('Completa todos los campos.'); return; }
+  DB.renunciables.push({ id:uid(), workerId:wId, inicio, fin, dias:diffDays(inicio,fin), motivo, jefeId });
+  save(); renderRenunciables(); toast('Renunciable registrado');
+}
+function renderRenunciables(){
+  populateWorkerSelects();
+  const tbody=document.getElementById('ren-tbody'); if(!tbody) return;
+  tbody.innerHTML=DB.renunciables.map(r=>`<tr>
+    <td>${getWorkerName(r.workerId)}</td><td>${fmt(r.inicio)}</td><td>${fmt(r.fin)}</td>
+    <td><span class="badge badge-yellow">${r.dias}d</span></td>
+    <td>${r.motivo||'—'}</td><td>${getWorkerName(r.jefeId)}</td>
+    <td><button class="btn btn-primary btn-xs" onclick="printRenunciable('${r.id}')">⬇</button>
+        <button class="btn btn-red btn-xs" onclick="deleteRecord('renunciables','${r.id}',renderRenunciables)">🗑</button></td>
+  </tr>`).join('')||'<tr><td colspan="7" style="text-align:center;color:var(--text3)">Sin registros</td></tr>';
+  const chart=document.getElementById('ren-bar-chart');
+  if(chart) chart.innerHTML=DB.workers.map(w=>{
+    const d=calcRenUsed(w.id);
+    return `<div class="bar-row"><span class="bar-label">${w.nombre.split(' ')[0]}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.min(d*10,100)}%;background:var(--yellow)"></div></div>
+      <span class="bar-val">${d}d</span></div>`;
+  }).join('')||'<p style="color:var(--text3);font-size:.76rem">Sin trabajadores</p>';
+}
+function descargarPermisoRenunciable(){
+  const wId=document.getElementById('ren-worker').value;
+  const inicio=document.getElementById('ren-inicio').value;
+  const fin=document.getElementById('ren-fin').value;
+  const motivo=document.getElementById('ren-motivo').value;
+  const jefeId=document.getElementById('ren-jefe').value;
+  if(!wId||!inicio){ alert('Completa el formulario.'); return; }
+  const w=getWorkerById(wId), j=getWorkerById(jefeId);
+  printDoc('PERMISO DE AUSENCIA (RENUNCIABLE)',[
+    ['Trabajador',w?.nombre||'—'],['NSS',w?.nss||'—'],['Puesto',w?.puesto||'—'],
+    ['Fecha Inicio',fmt(inicio)],['Fecha Fin',fmt(fin)],['Días',diffDays(inicio,fin)+'d'],
+    ['Motivo',motivo||'—'],['Jefe Autoriza',j?.nombre||'—']
+  ],'El trabajador hace uso de su día renunciable conforme a política interna de la empresa.');
+}
+function printRenunciable(id){
+  const r=DB.renunciables.find(x=>x.id===id); if(!r) return;
+  const w=getWorkerById(r.workerId), j=getWorkerById(r.jefeId);
+  printDoc('PERMISO DE AUSENCIA (RENUNCIABLE)',[
+    ['Trabajador',w?.nombre||'—'],['NSS',w?.nss||'—'],['Puesto',w?.puesto||'—'],
+    ['Inicio',fmt(r.inicio)],['Fin',fmt(r.fin)],['Días',r.dias+'d'],
+    ['Motivo',r.motivo||'—'],['Jefe',j?.nombre||'—']
+  ],'');
+}
+
+// ===== COMISIONES =====
+function registrarComision(){
+  const salida=document.getElementById('com-salida').value;
+  const regreso=document.getElementById('com-regreso').value;
+  const ciudad=document.getElementById('com-ciudad').value;
+  const estado=document.getElementById('com-estado').value;
+  const empresa=document.getElementById('com-empresa').value;
+  const vehiculo=document.getElementById('com-vehiculo').value;
+  const monto=document.getElementById('com-monto').value;
+  const sel=document.getElementById('com-workers');
+  const workers=[...sel.selectedOptions].map(o=>o.value);
+  if(!salida||!regreso||!workers.length){ alert('Completa todos los campos y selecciona al menos un trabajador.'); return; }
+  DB.comisiones.push({ id:uid(), salida, regreso, dias:diffDays(salida,regreso), ciudad, estado, empresa, vehiculo, monto, workers });
+  save(); renderComisiones(); toast('Comisión registrada');
+}
+function renderComisiones(){
+  populateWorkerSelects();
+  const tbody=document.getElementById('com-tbody'); if(!tbody) return;
+  tbody.innerHTML=DB.comisiones.map(c=>`<tr>
+    <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.workers.map(id=>getWorkerName(id)).join(', ')}</td>
+    <td>${fmt(c.salida)}</td><td>${fmt(c.regreso)}</td>
+    <td><span class="badge badge-orange">${c.dias}d</span></td>
+    <td>${c.ciudad||'—'}</td><td>${c.estado||'—'}</td><td>${c.empresa||'—'}</td>
+    <td><span class="badge badge-blue">${c.vehiculo||'—'}</span></td>
+    <td>$${Number(c.monto||0).toFixed(2)}</td>
+    <td><button class="btn btn-primary btn-xs" onclick="printComision('${c.id}')">⬇</button>
+        <button class="btn btn-red btn-xs" onclick="deleteRecord('comisiones','${c.id}',renderComisiones)">🗑</button></td>
+  </tr>`).join('')||'<tr><td colspan="10" style="text-align:center;color:var(--text3)">Sin registros</td></tr>';
+}
+function descargarComision(){
+  const salida=document.getElementById('com-salida').value;
+  const regreso=document.getElementById('com-regreso').value;
+  const sel=document.getElementById('com-workers');
+  const workers=[...sel.selectedOptions].map(o=>getWorkerName(o.value));
+  if(!salida||!workers.length){ alert('Completa el formulario.'); return; }
+  printDoc('COMISIÓN DE TRABAJO',[
+    ['Trabajadores',workers.join(', ')],
+    ['Fecha de Salida',fmt(salida)],['Fecha de Regreso',fmt(regreso)],
+    ['Días de Comisión',diffDays(salida,regreso)+'d'],
+    ['Ciudad',document.getElementById('com-ciudad').value||'—'],
+    ['Estado',document.getElementById('com-estado').value||'—'],
+    ['Empresa Visitada',document.getElementById('com-empresa').value||'—'],
+    ['Vehículo',document.getElementById('com-vehiculo').value||'—'],
+    ['Monto Total','$'+Number(document.getElementById('com-monto').value||0).toFixed(2)]
+  ],'El personal indicado se encuentra en comisión de trabajo. Favor de brindar las facilidades necesarias.');
+}
+function printComision(id){
+  const c=DB.comisiones.find(x=>x.id===id); if(!c) return;
+  printDoc('COMISIÓN DE TRABAJO',[
+    ['Trabajadores',c.workers.map(id=>getWorkerName(id)).join(', ')],
+    ['Salida',fmt(c.salida)],['Regreso',fmt(c.regreso)],['Días',c.dias+'d'],
+    ['Ciudad',c.ciudad||'—'],['Estado',c.estado||'—'],['Empresa',c.empresa||'—'],
+    ['Vehículo',c.vehiculo||'—'],['Monto','$'+Number(c.monto||0).toFixed(2)]
+  ],'');
+}
+
+// ===== DESCUENTOS =====
+function registrarDescuento(tipo){
+  if(tipo==='ausencia'){
+    const wId=document.getElementById('aus-worker').value;
+    const fecha=document.getElementById('aus-fecha').value;
+    const dias=parseInt(document.getElementById('aus-dias').value)||1;
+    const motivo=document.getElementById('aus-motivo').value;
+    if(!wId||!fecha){ alert('Completa los campos.'); return; }
+    DB.ausencias.push({ id:uid(), workerId:wId, fecha, dias, motivo });
+  } else if(tipo==='castigo'){
+    const wId=document.getElementById('cas-worker').value;
+    const inicio=document.getElementById('cas-inicio').value;
+    const dias=parseInt(document.getElementById('cas-dias').value)||1;
+    const causa=document.getElementById('cas-causa').value;
+    if(!wId||!inicio){ alert('Completa los campos.'); return; }
+    DB.castigos.push({ id:uid(), workerId:wId, inicio, dias, causa });
+  } else if(tipo==='acta'){
+    const wId=document.getElementById('acta-worker').value;
+    const fecha=document.getElementById('acta-fecha').value;
+    const tipoActa=document.getElementById('acta-tipo').value;
+    const hechos=document.getElementById('acta-hechos').value;
+    const testigos=document.getElementById('acta-testigos').value;
+    if(!wId||!fecha){ alert('Completa los campos.'); return; }
+    DB.actas.push({ id:uid(), workerId:wId, fecha, tipo:tipoActa, hechos, testigos });
+  }
+  save(); renderDescuentos(); toast('Registro guardado');
+}
+function descargarDescuento(tipo){
+  if(tipo==='ausencia'){
+    const wId=document.getElementById('aus-worker').value;
+    if(!wId){ alert('Selecciona un trabajador.'); return; }
+    const w=getWorkerById(wId);
+    printDoc('DESCUENTO POR AUSENCIA',[
+      ['Trabajador',w?.nombre||'—'],['NSS',w?.nss||'—'],['Puesto',w?.puesto||'—'],
+      ['Fecha',fmt(document.getElementById('aus-fecha').value)],
+      ['Días',document.getElementById('aus-dias').value+'d'],
+      ['Motivo',document.getElementById('aus-motivo').value||'—']
+    ],'Se aplica descuento conforme a política interna por ausencia injustificada.');
+  } else if(tipo==='castigo'){
+    const wId=document.getElementById('cas-worker').value;
+    if(!wId){ alert('Selecciona un trabajador.'); return; }
+    const w=getWorkerById(wId);
+    printDoc('AVISO DE SUSPENSIÓN',[
+      ['Trabajador',w?.nombre||'—'],['NSS',w?.nss||'—'],['Puesto',w?.puesto||'—'],
+      ['Fecha Inicio',fmt(document.getElementById('cas-inicio').value)],
+      ['Días de Suspensión',document.getElementById('cas-dias').value+'d'],
+      ['Causa',document.getElementById('cas-causa').value||'—']
+    ],'Por medio de la presente se notifica al trabajador que queda suspendido sin goce de sueldo por las causas arriba especificadas, de conformidad con lo establecido en el Artículo 423 fracción X de la Ley Federal del Trabajo y el Reglamento Interior de Trabajo.');
+  } else if(tipo==='acta'){
+    const wId=document.getElementById('acta-worker').value;
+    if(!wId){ alert('Selecciona un trabajador.'); return; }
+    const w=getWorkerById(wId);
+    printDoc('ACTA ADMINISTRATIVA',[
+      ['Trabajador',w?.nombre||'—'],['NSS',w?.nss||'—'],['Puesto',w?.puesto||'—'],
+      ['Fecha',fmt(document.getElementById('acta-fecha').value)],
+      ['Tipo de Acta',document.getElementById('acta-tipo').value],
+      ['Testigos',document.getElementById('acta-testigos').value||'—'],
+      ['Descripción de Hechos',document.getElementById('acta-hechos').value||'—']
+    ],'Se levanta la presente acta administrativa dejando constancia de los hechos detallados. Lo anterior con fundamento en el Artículo 47 de la Ley Federal del Trabajo. El trabajador y los testigos firman de conformidad.');
+  }
+}
+function renderDescuentos(){
+  populateWorkerSelects();
+  const aus=document.getElementById('aus-tbody');
+  if(aus) aus.innerHTML=DB.ausencias.map(a=>`<tr>
+    <td>${getWorkerName(a.workerId)}</td><td>${fmt(a.fecha)}</td>
+    <td><span class="badge badge-red">${a.dias}d</span></td><td>${a.motivo||'—'}</td>
+    <td><button class="btn btn-primary btn-xs" onclick="printAusencia('${a.id}')">⬇</button>
+        <button class="btn btn-red btn-xs" onclick="deleteRecord('ausencias','${a.id}',renderDescuentos)">🗑</button></td>
+  </tr>`).join('')||'<tr><td colspan="5" style="text-align:center;color:var(--text3)">Sin registros</td></tr>';
+  const cas=document.getElementById('cas-tbody');
+  if(cas) cas.innerHTML=DB.castigos.map(c=>`<tr>
+    <td>${getWorkerName(c.workerId)}</td><td>${fmt(c.inicio)}</td>
+    <td><span class="badge badge-red">${c.dias}d</span></td><td>${c.causa||'—'}</td>
+    <td><button class="btn btn-primary btn-xs" onclick="printCastigo('${c.id}')">⬇</button>
+        <button class="btn btn-red btn-xs" onclick="deleteRecord('castigos','${c.id}',renderDescuentos)">🗑</button></td>
+  </tr>`).join('')||'<tr><td colspan="5" style="text-align:center;color:var(--text3)">Sin registros</td></tr>';
+  const act=document.getElementById('acta-tbody');
+  if(act) act.innerHTML=DB.actas.map(a=>`<tr>
+    <td>${getWorkerName(a.workerId)}</td><td>${fmt(a.fecha)}</td>
+    <td><span class="badge badge-red">${a.tipo}</span></td>
+    <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${a.hechos||'—'}</td>
+    <td><button class="btn btn-primary btn-xs" onclick="printActa('${a.id}')">⬇</button>
+        <button class="btn btn-red btn-xs" onclick="deleteRecord('actas','${a.id}',renderDescuentos)">🗑</button></td>
+  </tr>`).join('')||'<tr><td colspan="5" style="text-align:center;color:var(--text3)">Sin registros</td></tr>';
+}
+function printAusencia(id){ const a=DB.ausencias.find(x=>x.id===id);if(!a)return;const w=getWorkerById(a.workerId);printDoc('DESCUENTO POR AUSENCIA',[['Trabajador',w?.nombre||'—'],['Fecha',fmt(a.fecha)],['Días',a.dias+'d'],['Motivo',a.motivo||'—']],''); }
+function printCastigo(id){ const c=DB.castigos.find(x=>x.id===id);if(!c)return;const w=getWorkerById(c.workerId);printDoc('AVISO DE SUSPENSIÓN',[['Trabajador',w?.nombre||'—'],['Inicio',fmt(c.inicio)],['Días',c.dias+'d'],['Causa',c.causa||'—']],''); }
+function printActa(id){ const a=DB.actas.find(x=>x.id===id);if(!a)return;const w=getWorkerById(a.workerId);printDoc('ACTA ADMINISTRATIVA',[['Trabajador',w?.nombre||'—'],['Fecha',fmt(a.fecha)],['Tipo',a.tipo],['Testigos',a.testigos||'—'],['Hechos',a.hechos||'—']],''); }
+
+// ===== DOCUMENTOS =====
+function registrarDocumento(){
+  const wId=document.getElementById('doc-worker').value;
+  const fecha=document.getElementById('doc-fecha').value;
+  if(!wId||!fecha){ alert('Completa todos los campos.'); return; }
+  DB.documentos.push({ id:uid(), workerId:wId, tipo:document.getElementById('doc-tipo').value,
+    fecha, desc:document.getElementById('doc-desc').value,
+    archivo:document.getElementById('doc-filename').textContent||'Sin archivo' });
+  save(); renderDocumentos(); toast('Documento registrado');
+}
+function renderDocumentos(){
+  populateWorkerSelects();
+  const tbody=document.getElementById('doc-tbody'); if(!tbody) return;
+  tbody.innerHTML=DB.documentos.map(d=>`<tr>
+    <td>${getWorkerName(d.workerId)}</td>
+    <td><span class="badge badge-blue">${d.tipo}</span></td>
+    <td>${fmt(d.fecha)}</td><td>${d.desc||'—'}</td>
+    <td><span style="font-size:.7rem;color:var(--text3)">${d.archivo}</span></td>
+  </tr>`).join('')||'<tr><td colspan="5" style="text-align:center;color:var(--text3)">Sin registros</td></tr>';
+}
+
+// ===== METRICAS =====
+function renderMetricas(){
+  const year=new Date().getFullYear();
+  const totalAus=DB.ausencias.reduce((s,a)=>s+a.dias,0);
+  const totalSus=DB.castigos.reduce((s,c)=>s+c.dias,0);
+  const comYear=DB.comisiones.filter(c=>new Date(c.salida).getFullYear()===year);
+  const statsAus=document.getElementById('met-stats-aus');
+  if(statsAus) statsAus.innerHTML=`
+    <div class="stat-card" style="border-top-color:var(--red)"><div class="stat-label">Ausencias (días)</div><div class="stat-value" style="color:var(--red)">${totalAus}</div><div class="stat-sub">acumuladas</div></div>
+    <div class="stat-card" style="border-top-color:var(--yellow)"><div class="stat-label">Suspensiones (días)</div><div class="stat-value" style="color:var(--yellow)">${totalSus}</div></div>
+    <div class="stat-card"><div class="stat-label">Actas Adm.</div><div class="stat-value" style="color:var(--accent)">${DB.actas.length}</div></div>
+    <div class="stat-card"><div class="stat-label">Trabajadores</div><div class="stat-value" style="color:var(--green)">${DB.workers.length}</div></div>`;
+  const maxA=Math.max(1,...DB.workers.map(w=>DB.ausencias.filter(a=>a.workerId===w.id).reduce((s,a)=>s+a.dias,0)));
+  const barAus=document.getElementById('met-bar-aus');
+  if(barAus) barAus.innerHTML=DB.workers.map(w=>{ const d=DB.ausencias.filter(a=>a.workerId===w.id).reduce((s,a)=>s+a.dias,0);
+    return `<div class="bar-row"><span class="bar-label">${w.nombre.split(' ')[0]}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round(d/maxA*100)}%;background:var(--red)"></div></div><span class="bar-val">${d}d</span></div>`; }).join('')||'<p style="color:var(--text3);font-size:.76rem">Sin datos</p>';
+  
+  // Retardos logic (using mock/empty if DB.retardos doesn't exist yet)
+  const retData = DB.retardos || [];
+  const maxR = Math.max(1,...DB.workers.map(w=>retData.filter(r=>r.workerId===w.id).reduce((s,r)=>s+(r.dias||1),0)));
+  const barRet=document.getElementById('met-bar-ret');
+  if(barRet) barRet.innerHTML=DB.workers.map(w=>{ const d=retData.filter(r=>r.workerId===w.id).reduce((s,r)=>s+(r.dias||1),0);
+    return `<div class="bar-row"><span class="bar-label">${w.nombre.split(' ')[0]}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round(d/maxR*100)}%;background:var(--yellow)"></div></div><span class="bar-val">${d}</span></div>`; }).join('')||'<p style="color:var(--text3);font-size:.76rem">Sin datos de retardos</p>';
+
+  const maxS=Math.max(1,...DB.workers.map(w=>DB.castigos.filter(c=>c.workerId===w.id).reduce((s,c)=>s+c.dias,0)));
+  const barSus=document.getElementById('met-bar-sus');
+  if(barSus) barSus.innerHTML=DB.workers.map(w=>{ const d=DB.castigos.filter(c=>c.workerId===w.id).reduce((s,c)=>s+c.dias,0);
+    return `<div class="bar-row"><span class="bar-label">${w.nombre.split(' ')[0]}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round(d/maxS*100)}%;background:var(--yellow)"></div></div><span class="bar-val">${d}d</span></div>`; }).join('')||'<p style="color:var(--text3);font-size:.76rem">Sin datos</p>';
+  
+  // Vacations table logic
+  const tbodyVac = document.getElementById('met-table-vac');
+  if (tbodyVac) {
+      tbodyVac.innerHTML = DB.workers.map(w => {
+          const tomados = DB.vacaciones.filter(v => v.workerId === w.id).reduce((s, v) => s + (v.diasLaborales||v.dias||0), 0);
+          const totalLFT = calcVacDays(w.ingreso);
+          const restantes = totalLFT - tomados;
+          return `<tr>
+            <td><strong>${w.nombre}</strong></td>
+            <td><span class="badge badge-orange">${tomados} d</span></td>
+            <td><span class="badge ${restantes>0?'badge-green':'badge-red'}">${restantes} d</span></td>
+            <td>${totalLFT} d</td>
+          </tr>`;
+      }).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--text3)">Sin datos</td></tr>';
+  }
+
+  const statsCom=document.getElementById('met-stats-com');
+  if(statsCom){
+    const tdias=comYear.reduce((s,c)=>s+c.dias,0), tmonto=comYear.reduce((s,c)=>s+Number(c.monto||0),0);
+    statsCom.innerHTML=`
+      <div class="stat-card"><div class="stat-label">Comisiones ${year}</div><div class="stat-value" style="color:var(--accent)">${comYear.length}</div></div>
+      <div class="stat-card"><div class="stat-label">Días de Comisión</div><div class="stat-value" style="color:var(--green)">${tdias}</div></div>
+      <div class="stat-card"><div class="stat-label">Monto Total</div><div class="stat-value" style="color:var(--yellow);font-size:1.1rem">$${tmonto.toFixed(0)}</div></div>
+      <div class="stat-card"><div class="stat-label">Reinicio Contadores</div><div class="stat-value" style="font-size:.9rem;color:var(--text2)">1 Ene ${year+1}</div></div>`;
+  }
+  const maxC=Math.max(1,...DB.workers.map(w=>calcComDias(w.id)));
+  const barCom=document.getElementById('met-bar-com');
+  if(barCom) barCom.innerHTML=DB.workers.map(w=>{ const d=calcComDias(w.id);
+    return `<div class="bar-row"><span class="bar-label">${w.nombre.split(' ')[0]}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round(d/maxC*100)}%;background:var(--accent)"></div></div><span class="bar-val">${d}d</span></div>`; }).join('')||'<p style="color:var(--text3);font-size:.76rem">Sin datos</p>';
+}
+
+// ===== DASHBOARD =====
+function renderDashboard(){
+  const year=new Date().getFullYear();
+  const vacActivas=DB.vacaciones.filter(v=>new Date(v.fin)>=new Date()).length;
+  const stats=document.getElementById('dash-stats');
+  if(stats) stats.innerHTML=`
+    <div class="stat-card"><div class="stat-label">Trabajadores</div><div class="stat-value" style="color:var(--accent)">${DB.workers.length}</div><div class="stat-sub">registrados</div></div>
+    <div class="stat-card"><div class="stat-label">Vacaciones Activas</div><div class="stat-value" style="color:var(--green)">${vacActivas}</div></div>
+    <div class="stat-card"><div class="stat-label">Comisiones ${year}</div><div class="stat-value" style="color:var(--yellow)">${DB.comisiones.filter(c=>new Date(c.salida).getFullYear()===year).length}</div></div>
+    <div class="stat-card"><div class="stat-label">Actas Adm.</div><div class="stat-value" style="color:var(--red)">${DB.actas.length}</div></div>`;
+  const m=new Date().getMonth()+1;
+  const cumples=DB.workers.filter(w=>w.nacimiento&&parseInt(w.nacimiento.split('-')[1])===m);
+  const cumDiv=document.getElementById('dash-cumples');
+  if(cumDiv) cumDiv.innerHTML=cumples.length?cumples.map(w=>`<div style="display:flex;align-items:center;gap:9px;padding:6px 0;border-bottom:1px solid var(--border)">
+    <div class="avatar">${w.photo?`<img src="${w.photo}">`:`<span>${initials(w.nombre)}</span>`}</div>
+    <div><div style="font-size:.8rem;font-weight:600">${w.nombre}</div><div style="font-size:.7rem;color:var(--text3)">${fmt(w.nacimiento)}</div></div>
+    <span style="margin-left:auto;font-size:1.1rem">🎂</span></div>`).join(''):'<p style="color:var(--text3);font-size:.76rem;padding:8px 0">No hay cumpleaños este mes.</p>';
+  
+  const aniv=DB.workers.filter(w=>w.ingreso&&parseInt(w.ingreso.split('-')[1])===m);
+  const anivDiv=document.getElementById('dash-aniversarios');
+  if(anivDiv) anivDiv.innerHTML=aniv.length?aniv.map(w=>{
+      const years=Math.floor((new Date()-new Date(w.ingreso))/(365.25*24*3600*1000));
+      return `<div style="display:flex;align-items:center;gap:9px;padding:6px 0;border-bottom:1px solid var(--border)">
+    <div class="avatar">${w.photo?`<img src="${w.photo}">`:`<span>${initials(w.nombre)}</span>`}</div>
+    <div><div style="font-size:.8rem;font-weight:600">${w.nombre}</div><div style="font-size:.7rem;color:var(--text3)">${years} año(s) en la empresa (${fmt(w.ingreso)})</div></div>
+    <span style="margin-left:auto;font-size:1.1rem">🎖️</span></div>`}).join(''):'<p style="color:var(--text3);font-size:.76rem;padding:8px 0">No hay aniversarios laborales este mes.</p>';
+  
+  const movDiv=document.getElementById('dash-mov');
+  if(movDiv){
+    const items=[{l:'Vacaciones',v:DB.vacaciones.length,c:'var(--accent)'},{l:'Renunciables',v:DB.renunciables.length,c:'var(--yellow)'},
+      {l:'Comisiones',v:DB.comisiones.length,c:'var(--green)'},{l:'Ausencias',v:DB.ausencias.length,c:'var(--red)'},
+      {l:'Suspensiones',v:DB.castigos.length,c:'#f47920'},{l:'Actas',v:DB.actas.length,c:'var(--red)'}];
+    const max=Math.max(1,...items.map(i=>i.v));
+    movDiv.innerHTML=items.map(i=>`<div class="bar-row"><span class="bar-label">${i.l}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.round(i.v/max*100)}%;background:${i.c}"></div></div>
+      <span class="bar-val">${i.v}</span></div>`).join('');
+  }
+}
+
+// ===== DRAG & DROP =====
+function doDragOver(e,id){ e.preventDefault(); document.getElementById(id).classList.add('drag-over'); }
+function doDragLeave(id){ document.getElementById(id).classList.remove('drag-over'); }
+function doDrop(e,dzId,inputId,nameId){
+  e.preventDefault(); doDragLeave(dzId);
+  const files=e.dataTransfer.files;
+  if(files.length) document.getElementById(nameId).textContent='📎 '+files[0].name;
+}
+document.addEventListener('change',function(e){
+  if(e.target.id&&e.target.closest('.dropzone')){
+    const nameEl=e.target.closest('.dropzone').querySelector('.file-name');
+    if(nameEl&&e.target.files&&e.target.files[0]) nameEl.textContent='📎 '+e.target.files[0].name;
+  }
+});
+
+// ===== DELETE =====
+function deleteRecord(store,id,cb){
+  if(!confirm('¿Eliminar este registro?')) return;
+  DB[store]=DB[store].filter(r=>r.id!==id);
+  save(); if(cb) cb(); toast('Eliminado','#f76b6b');
+}
+
+// ===== IMPRESIÓN DE DOCUMENTOS - MEDIA CARTA HORIZONTAL =====
+function printDoc(titulo, rows, nota){
+  const today=new Date().toLocaleDateString('es-MX',{year:'numeric',month:'long',day:'numeric'});
+  const rrhhNombre=DB.config?.rrhhNombre||'Responsable de Recursos Humanos';
+  const rrhhPuesto=DB.config?.rrhhPuesto||'Recursos Humanos';
+  const rowsHTML=rows.map(([k,v])=>`
+    <tr><td class="lbl">${k}</td><td class="val">${v||'—'}</td></tr>`).join('');
+  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8">
+  <title>${titulo}</title>
+  <style>
+  @page { size: 216mm 140mm landscape; margin: 10mm 14mm; }
+  * { box-sizing: border-box; margin:0; padding:0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; color:#1a1a2e; font-size:10px; background:#fff; }
+  .page { width:100%; max-width:196mm; }
+  .header { display:flex; align-items:center; justify-content:space-between; padding-bottom:7px; border-bottom:3px solid #0d2d6b; margin-bottom:10px; }
+  .logo-block { display:flex; align-items:center; gap:8px; }
+  .logo-badge { background:#f47920; color:#fff; font-size:14px; font-weight:900; padding:4px 10px; border-radius:5px; letter-spacing:.05em; }
+  .logo-text { font-size:8px; color:#555; line-height:1.4; }
+  .logo-text strong { color:#0d2d6b; font-size:9px; display:block; }
+  .doc-title { font-size:14px; font-weight:800; color:#0d2d6b; text-align:right; letter-spacing:.03em; }
+  .doc-date { font-size:8px; color:#888; text-align:right; margin-top:2px; }
+  .content { display:grid; grid-template-columns:1fr 1fr; gap:4px 16px; }
+  table { width:100%; border-collapse:collapse; }
+  .lbl { width:42%; font-size:8.5px; color:#555; font-weight:600; padding:3px 5px; background:#f5f7ff; border:1px solid #dde4f5; }
+  .val { font-size:9px; color:#1a1a2e; padding:3px 5px; border:1px solid #dde4f5; }
+  .nota { background:#fff8ee; border-left:3px solid #f47920; padding:5px 8px; font-size:8px; color:#7a5200; margin-top:8px; border-radius:0 4px 4px 0; }
+  .firmas { display:flex; justify-content:space-between; margin-top:14px; gap:10px; }
+  .firma-box { flex:1; text-align:center; }
+  .firma-line { border-top:1px solid #aaa; margin-top:22px; padding-top:4px; font-size:7.5px; color:#555; }
+  .firma-name { font-size:8px; font-weight:600; color:#0d2d6b; margin-top:1px; }
+  .footer { display:flex; justify-content:space-between; align-items:center; padding-top:6px; border-top:1px solid #dde4f5; margin-top:10px; font-size:7.5px; color:#aaa; }
+  .footer strong { color:#f47920; }
+  @media print { body { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+  </style></head>
+  <body>
+  <div class="page">
+    <div class="header">
+      <div class="logo-block">
+        <div class="logo-badge">SR</div>
+        <div class="logo-text"><strong>SR Consulting</strong>Seguridad · Calidad · Medio Ambiente</div>
+      </div>
+      <div>
+        <div class="doc-title">${titulo}</div>
+        <div class="doc-date">Fecha de emisión: ${today}</div>
+      </div>
+    </div>
+    <div class="content">
+      <table>${rowsHTML}</table>
+      <div>
+        ${nota?`<div class="nota">${nota}</div>`:''}
+        <div class="firmas">
+          <div class="firma-box"><div class="firma-line">Firma del Trabajador</div><div class="firma-name">_____________________</div></div>
+          <div class="firma-box"><div class="firma-line">${rrhhNombre}</div><div class="firma-name">${rrhhPuesto}</div></div>
+          <div class="firma-box"><div class="firma-line">Jefe Inmediato</div><div class="firma-name">_____________________</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <span><strong>SR Consulting</strong> · direccion@srconsulting.com · www.srconsulting.com</span>
+      <span>Documento generado por CMR-RH v3.0</span>
+    </div>
+  </div>
+  <script>window.onload=()=>{window.print()}<\/script>
+  </body></html>`;
+  const w=window.open('','_blank');
+  w.document.write(html); w.document.close();
+}
+
+// ===== EXCEL EXPORT =====
+function exportWorkerExcel(){
+  const id=DB._detailWorkerId;
+  const w=id?getWorkerById(id):null;
+  if(!w){ alert('No hay trabajador seleccionado.'); return; }
+  const vT=calcVacDays(w.ingreso), vU=calcVacUsed(w.id);
+  const prima=calcPrimaVac(Number(w.salario||0),vT);
+  let csv='EXPEDIENTE DEL TRABAJADOR - SR CONSULTING\n\n';
+  const data=[
+    ['Campo','Valor'],
+    ['Nombre',w.nombre],['NSS',w.nss||''],['Puesto',w.puesto||''],
+    ['Género',w.genero||''],['Fecha Nacimiento',w.nacimiento||''],['Sangre',w.sangre||''],
+    ['Dirección',w.direccion||''],['Tel. Personal',w.telPersonal||''],
+    ['Tel. Emergencia',w.telEmergencia||''],['Contacto Emergencia',w.contacto||''],
+    ['Alergias',w.alergias||''],['Medicamentos',w.medicamentos||''],
+    ['Fecha Ingreso',w.ingreso||''],['Alta IMSS',w.imss||''],
+    ['Salario Diario','$'+Number(w.salario||0).toFixed(2)],
+    ['Correo Personal',w.emailPersonal||''],['Correo Trabajo',w.emailTrabajo||''],
+    ['Tel. Trabajo',w.telTrabajo||''],['Serie Cómputo',w.serieComputo||''],['Serie Celular',w.serieCelular||''],
+    ['',''],['=== VACACIONES LFT ===',''],
+    ['Días LFT Generados',vT],['Días Usados',vU],['Días Disponibles',vT-vU],
+    ['Prima Vacacional (25%)','$'+prima.toFixed(2)],
+    ['',''],['=== MOVIMIENTOS ===',''],
+    ['Ausencias (días)',DB.ausencias.filter(a=>a.workerId===w.id).reduce((s,a)=>s+a.dias,0)],
+    ['Suspensiones (días)',DB.castigos.filter(c=>c.workerId===w.id).reduce((s,c)=>s+c.dias,0)],
+    ['Comisiones días (año)',calcComDias(w.id)],
+    ['Renunciables usados (año)',calcRenUsed(w.id)]
+  ];
+  data.forEach(r=>{ csv+=r.map(c=>`"${c}"`).join(',')+'\n'; });
+  csv+='\nHISTORIAL VACACIONES\nInicio,Fin,Días Lab.,Prima,Pagada,Fecha Pago\n';
+  DB.vacaciones.filter(v=>v.workerId===w.id).forEach(v=>{
+    csv+=`"${v.inicio}","${v.fin}","${v.diasLaborales||v.dias||0}","$${Number(v.montoPrima||0).toFixed(2)}","${v.primaPagada==='si'?'Sí':'No'}","${v.fechaPago||''}"\n`;
+  });
+  csv+='\nHISTORIAL COMISIONES\nSalida,Regreso,Días,Ciudad,Empresa,Monto\n';
+  DB.comisiones.filter(c=>c.workers&&c.workers.includes(w.id)).forEach(c=>{
+    csv+=`"${c.salida}","${c.regreso}","${c.dias}","${c.ciudad||''}","${c.empresa||''}","$${Number(c.monto||0).toFixed(2)}"\n`;
+  });
+  const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download=`Expediente_${w.nombre.replace(/ /g,'_')}.csv`; a.click();
+  toast('Expediente exportado');
+}
+
+// ===== PRÉSTAMOS DE CAJA (PERFIL DEL TRABAJADOR) =====
+function calcPrestamoPago(monto, periodos, tasaMensualPct){
+  const r=(Number(tasaMensualPct)||0)/100/2; // tasa quincenal = mitad de la tasa mensual
+  let pago;
+  if(r>0) pago=monto*r/(1-Math.pow(1+r,-periodos));
+  else pago=monto/periodos;
+  return { pago, total: pago*periodos };
+}
+function previewPrestamo(prefix){
+  prefix=prefix||'pr';
+  const monto=parseFloat(document.getElementById(prefix+'-monto').value)||0;
+  const periodos=parseInt(document.getElementById(prefix+'-periodos').value)||0;
+  const tasa=parseFloat(document.getElementById(prefix+'-tasa').value)||0;
+  const prev=document.getElementById(prefix+'-preview');
+  if(monto<=0||periodos<=0){ prev.style.display='none'; return; }
+  const {pago,total}=calcPrestamoPago(monto,periodos,tasa);
+  prev.style.display='block';
+  prev.innerHTML=`<div class="prima-row"><span>Pago por quincena</span><strong>${maskAmt(pago)}</strong></div>
+    <div class="prima-row"><span>Total a pagar (${periodos} periodos)</span><strong>${maskAmt(total)}</strong></div>
+    <div class="prima-row"><span>Interés total generado</span><strong>${maskAmt(total-monto)}</strong></div>`;
+}
+function agregarPrestamo(wId,prefix,containerId){
+  prefix=prefix||'pr'; containerId=containerId||'prestamos-body';
+  const w=getWorkerById(wId); if(!w) return;
+  const monto=parseFloat(document.getElementById(prefix+'-monto').value)||0;
+  const periodos=parseInt(document.getElementById(prefix+'-periodos').value)||0;
+  const tasa=parseFloat(document.getElementById(prefix+'-tasa').value)||0;
+  if(monto<=0||periodos<=0){ alert('Ingresa un monto y número de periodos válidos.'); return; }
+  if(tasa<0||tasa>10){ alert('La tasa de interés mensual debe estar entre 0% y 10%.'); return; }
+  const {pago,total}=calcPrestamoPago(monto,periodos,tasa);
+  if(!w.prestamos) w.prestamos=[];
+  w.prestamos.push({ id:uid(), monto, periodos, tasaMensual:tasa, pagoPeriodo:pago, totalPagar:total,
+    pagosHechos:0, activo:true, fechaInicio:new Date().toISOString().slice(0,10) });
+  save(); renderPrestamosTab(wId,containerId,prefix); toast('Préstamo registrado');
+}
+function eliminarPrestamo(wId,prId,containerId,prefix){
+  if(!confirm('¿Eliminar este préstamo? Se perderá el historial de pagos.')) return;
+  const w=getWorkerById(wId); if(!w) return;
+  w.prestamos=(w.prestamos||[]).filter(p=>p.id!==prId);
+  save(); renderPrestamosTab(wId,containerId,prefix); toast('Préstamo eliminado','#f76b6b');
+}
+function renderPrestamosTab(wId,containerId,prefix){
+  containerId=containerId||'prestamos-body'; prefix=prefix||'pr';
+  const w=getWorkerById(wId); if(!w) return;
+  const prestamos=w.prestamos||[];
+  const body=document.getElementById(containerId); if(!body) return;
+  body.innerHTML=`
+    <div class="card">
+      <div class="card-title">➕ Nuevo Préstamo de Caja</div>
+      <div class="grid-3">
+        <div class="form-group"><label>Monto del Préstamo ($)</label><input type="number" min="0" step="0.01" class="form-control" id="${prefix}-monto" oninput="previewPrestamo('${prefix}')"></div>
+        <div class="form-group"><label>Periodos Quincenales</label><input type="number" min="1" step="1" class="form-control" id="${prefix}-periodos" oninput="previewPrestamo('${prefix}')"></div>
+        <div class="form-group"><label>Interés Mensual (%) 0–10</label><input type="number" min="0" max="10" step="0.1" class="form-control" id="${prefix}-tasa" oninput="previewPrestamo('${prefix}')"></div>
+      </div>
+      <div id="${prefix}-preview" class="prima-box" style="display:none"></div>
+      <button class="btn btn-navy" style="margin-top:8px" onclick="agregarPrestamo('${wId}','${prefix}','${containerId}')">Registrar Préstamo</button>
+    </div>
+    <div class="card">
+      <div class="card-title">Préstamos de ${w.nombre}</div>
+      <div class="table-wrap">
+        <table><thead><tr><th>Monto</th><th>Periodos</th><th>Interés Mensual</th><th>Pago Quincenal</th><th>Total a Pagar</th><th>Progreso</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody>${prestamos.length?prestamos.map(p=>`<tr>
+          <td>${maskAmt(p.monto)}</td><td>${p.periodos}</td><td>${p.tasaMensual}%</td>
+          <td>${maskAmt(p.pagoPeriodo)}</td><td>${maskAmt(p.totalPagar)}</td>
+          <td><span class="badge badge-blue">${p.pagosHechos}/${p.periodos}</span></td>
+          <td>${p.activo?'<span class="badge badge-yellow">Activo</span>':'<span class="badge badge-green">Liquidado</span>'}</td>
+          <td><button class="btn btn-red btn-xs" onclick="eliminarPrestamo('${wId}','${p.id}','${containerId}','${prefix}')">🗑</button></td>
+        </tr>`).join(''):'<tr><td colspan="8" style="text-align:center;color:var(--text3)">Sin préstamos registrados</td></tr>'}</tbody></table>
+      </div>
+    </div>`;
+}
+
+// ===== NÓMINA =====
+function pad2(n){ return String(n).padStart(2,'0'); }
+function periodoNomina(anio,mes,quincena){
+  anio=parseInt(anio); mes=parseInt(mes); quincena=parseInt(quincena);
+  let inicio,fin,dias;
+  if(quincena===1){ inicio=`${anio}-${pad2(mes)}-01`; fin=`${anio}-${pad2(mes)}-15`; dias=15; }
+  else { inicio=`${anio}-${pad2(mes)}-16`; const lastDay=new Date(anio,mes,0).getDate(); fin=`${anio}-${pad2(mes)}-${pad2(lastDay)}`; dias=lastDay-15; }
+  return {inicio,fin,dias};
+}
+function cargarPeriodoNomina(){
+  const wId=document.getElementById('nom-worker').value;
+  if(!wId){ alert('Selecciona un trabajador.'); return; }
+  const anio=document.getElementById('nom-anio').value, mes=document.getElementById('nom-mes').value, quincena=document.getElementById('nom-quincena').value;
+  const {inicio,fin,dias}=periodoNomina(anio,mes,quincena);
+  const w=getWorkerById(wId);
+  const diasAus=DB.ausencias.filter(a=>a.workerId===wId&&a.fecha>=inicio&&a.fecha<=fin).reduce((s,a)=>s+(a.dias||0),0);
+  document.getElementById('nom-dias-ausencia').value=diasAus;
+  const diasCom=DB.comisiones.filter(c=>c.workers&&c.workers.includes(wId)&&c.salida>=inicio&&c.salida<=fin).reduce((s,c)=>s+(c.dias||0),0);
+  document.getElementById('nom-dias-comision').value=diasCom;
+  document.getElementById('nom-horas-extra').value=0;
+  document.getElementById('nom-reembolsos').value=0;
+  document.getElementById('nom-retardos').value=0;
+  document.getElementById('nom-horas-desc').value=0;
+  document.getElementById('nom-retenciones').value=0;
+  document.getElementById('nom-retenciones-desc').value='';
+  document.getElementById('nom-aguinaldo-check').checked=false;
+  const primasPend=DB.vacaciones.filter(v=>v.workerId===wId&&v.primaPagada!=='si');
+  const primaPendMonto=primasPend.reduce((s,v)=>s+Number(v.montoPrima||0),0);
+  document.getElementById('nom-prima-check').checked=primaPendMonto>0;
+  document.getElementById('nom-prima-monto').value=primaPendMonto.toFixed(2);
+  renderPrestamosNomina(wId);
+  document.getElementById('nom-salmin-label').textContent='$'+Number(DB.config.salarioMinZC||315.04).toFixed(2);
+  const info=document.getElementById('nom-periodo-info');
+  info.style.display='block';
+  info.innerHTML=`Trabajador: <strong>${w?.nombre||'—'}</strong> · Periodo: <strong>${fmt(inicio)} al ${fmt(fin)}</strong> (${dias} días) · Salario diario: <strong>${maskAmt(w?.salario)}</strong>`;
+  document.getElementById('nom-calc-wrap').style.display='block';
+  actualizarCalculosNomina();
+}
+function renderPrestamosNomina(wId){
+  const w=getWorkerById(wId); if(!w) return;
+  const cont=document.getElementById('nom-prestamos-list'); if(!cont) return;
+  const prevChecked=[...cont.querySelectorAll('.nom-pr-skip:checked')].map(el=>el.dataset.id);
+  const activos=(w.prestamos||[]).filter(p=>p.activo&&p.pagosHechos<p.periodos);
+  if(!activos.length){ cont.innerHTML='Sin préstamos activos para este trabajador.'; return; }
+  cont.innerHTML=activos.map(p=>`
+    <div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--border)">
+      <input type="checkbox" class="nom-pr-skip" data-id="${p.id}" ${prevChecked.includes(p.id)?'checked':''} onchange="actualizarCalculosNomina()" style="width:15px;height:15px">
+      <span style="flex:1">Préstamo ${maskAmt(p.monto)} — pago quincenal ${maskAmt(p.pagoPeriodo)} (${p.pagosHechos}/${p.periodos})</span>
+      <span style="font-size:.68rem;color:var(--text3)">No cobrar este periodo</span>
+    </div>`).join('');
+}
+function diasAguinaldoProporcional(ingreso, finPeriodo){
+  if(!ingreso) return 0;
+  const ing=new Date(ingreso), fin=new Date(finPeriodo);
+  const anio=fin.getFullYear();
+  const inicioAno=new Date(anio,0,1);
+  const desde=ing>inicioAno?ing:inicioAno;
+  const dias=Math.max(0,Math.round((fin-desde)/86400000)+1);
+  return Math.min(365,dias);
+}
+function computeNominaMontos(){
+  const wId=document.getElementById('nom-worker').value;
+  const w=getWorkerById(wId);
+  if(!w) return null;
+  const anio=document.getElementById('nom-anio').value, mes=document.getElementById('nom-mes').value, quincena=document.getElementById('nom-quincena').value;
+  const {inicio,fin,dias}=periodoNomina(anio,mes,quincena);
+  const salarioDiario=Number(w.salario||0);
+  const salarioBase=salarioDiario*dias;
+  const horasExtra=parseFloat(document.getElementById('nom-horas-extra').value)||0;
+  const montoExtra=horasExtra*(salarioDiario/8)*2;
+  const diasComision=parseInt(document.getElementById('nom-dias-comision').value)||0;
+  const salarioMin=Number(DB.config.salarioMinZC||315.04);
+  const montoComision=diasComision*salarioMin;
+  const reembolsos=parseFloat(document.getElementById('nom-reembolsos').value)||0;
+  const aguinaldoAplica=document.getElementById('nom-aguinaldo-check').checked;
+  const aguinaldoDias=parseInt(document.getElementById('nom-aguinaldo-dias').value)||15;
+  const diasProp=diasAguinaldoProporcional(w.ingreso,fin);
+  const montoAguinaldo=aguinaldoAplica?(salarioDiario*aguinaldoDias*(diasProp/365)):0;
+  const primaAplica=document.getElementById('nom-prima-check').checked;
+  const primaMonto=primaAplica?(parseFloat(document.getElementById('nom-prima-monto').value)||0):0;
+  const diasAusencia=parseInt(document.getElementById('nom-dias-ausencia').value)||0;
+  const montoAusencia=diasAusencia*salarioDiario;
+  const retardos=parseInt(document.getElementById('nom-retardos').value)||0;
+  const diasDescRetardos=Math.floor(retardos/3);
+  const montoRetardos=diasDescRetardos*salarioDiario;
+  const horasDesc=parseFloat(document.getElementById('nom-horas-desc').value)||0;
+  const montoHoras=horasDesc*(salarioDiario/8);
+  const skipIds=[...document.querySelectorAll('.nom-pr-skip:checked')].map(el=>el.dataset.id);
+  const activos=(w.prestamos||[]).filter(p=>p.activo&&p.pagosHechos<p.periodos);
+  const prestamosCobrar=activos.filter(p=>!skipIds.includes(p.id));
+  const montoPrestamo=prestamosCobrar.reduce((s,p)=>s+p.pagoPeriodo,0);
+  const retenciones=parseFloat(document.getElementById('nom-retenciones').value)||0;
+  const totalPercepciones=salarioBase+montoExtra+montoComision+reembolsos+montoAguinaldo+primaMonto;
+  const totalDeducciones=montoAusencia+montoRetardos+montoHoras+montoPrestamo+retenciones;
+  const neto=totalPercepciones-totalDeducciones;
+  return { wId,w,workerId:wId,inicio,fin,dias,salarioDiario,salarioBase,horasExtra,montoExtra,diasComision,salarioMin,montoComision,
+    reembolsos,aguinaldoAplica,aguinaldoDias,montoAguinaldo,primaAplica,primaMonto,
+    diasAusencia,montoAusencia,retardos,diasDescRetardos,montoRetardos,horasDesc,montoHoras,
+    prestamosCobrar,montoPrestamo,retenciones,retencionesDesc:document.getElementById('nom-retenciones-desc').value,
+    totalPercepciones,totalDeducciones,neto,activos,skipIds };
+}
+function actualizarCalculosNomina(){
+  const aCk=document.getElementById('nom-aguinaldo-check'), pCk=document.getElementById('nom-prima-check');
+  if(!aCk) return;
+  document.getElementById('nom-aguinaldo-campos').style.display=aCk.checked?'block':'none';
+  document.getElementById('nom-prima-campos').style.display=pCk.checked?'block':'none';
+  const c=computeNominaMontos();
+  if(!c) return;
+  document.getElementById('nom-out-base').textContent=maskAmt(c.salarioBase);
+  document.getElementById('nom-out-extra').textContent=maskAmt(c.montoExtra);
+  document.getElementById('nom-out-comision').textContent=maskAmt(c.montoComision);
+  document.getElementById('nom-out-aguinaldo').textContent=maskAmt(c.montoAguinaldo);
+  document.getElementById('nom-out-ausencia').textContent=maskAmt(c.montoAusencia);
+  document.getElementById('nom-retardos-nota').textContent=`Cada 3 retardos = 1 día de descuento → ${c.retardos} retardo(s) = ${c.diasDescRetardos} día(s)`;
+  document.getElementById('nom-out-retardos').textContent=maskAmt(c.montoRetardos);
+  document.getElementById('nom-out-horas').textContent=maskAmt(c.montoHoras);
+  document.getElementById('nom-out-prestamo').textContent=maskAmt(c.montoPrestamo);
+  document.getElementById('nom-tot-percepciones').textContent=maskAmt(c.totalPercepciones);
+  document.getElementById('nom-tot-deducciones').textContent=maskAmt(c.totalDeducciones);
+  document.getElementById('nom-tot-neto').textContent=maskAmt(c.neto);
+  const info=document.getElementById('nom-periodo-info');
+  if(info&&info.style.display!=='none'){
+    info.innerHTML=`Trabajador: <strong>${c.w?.nombre||'—'}</strong> · Periodo: <strong>${fmt(c.inicio)} al ${fmt(c.fin)}</strong> (${c.dias} días) · Salario diario: <strong>${maskAmt(c.w?.salario)}</strong>`;
+  }
+}
+function registrarNomina(){
+  const c=computeNominaMontos();
+  if(!c){ alert('Selecciona un trabajador y carga el periodo.'); return; }
+  const dup=DB.nominas.find(n=>n.workerId===c.wId&&n.inicio===c.inicio&&n.fin===c.fin);
+  if(dup&&!confirm('Ya existe una nómina guardada para este trabajador en este periodo. ¿Deseas registrar otra de todas formas?')) return;
+  const nomina={
+    id:uid(), workerId:c.wId, inicio:c.inicio, fin:c.fin, dias:c.dias, salarioDiario:c.salarioDiario,
+    salarioBase:c.salarioBase, horasExtra:c.horasExtra, montoExtra:c.montoExtra,
+    diasComision:c.diasComision, salarioMin:c.salarioMin, montoComision:c.montoComision,
+    reembolsos:c.reembolsos, aguinaldoAplica:c.aguinaldoAplica, aguinaldoDias:c.aguinaldoDias, montoAguinaldo:c.montoAguinaldo,
+    primaAplica:c.primaAplica, primaMonto:c.primaMonto,
+    diasAusencia:c.diasAusencia, montoAusencia:c.montoAusencia,
+    retardos:c.retardos, diasDescRetardos:c.diasDescRetardos, montoRetardos:c.montoRetardos,
+    horasDesc:c.horasDesc, montoHoras:c.montoHoras,
+    prestamosIds:c.prestamosCobrar.map(p=>p.id), montoPrestamo:c.montoPrestamo,
+    retenciones:c.retenciones, retencionesDesc:c.retencionesDesc,
+    totalPercepciones:c.totalPercepciones, totalDeducciones:c.totalDeducciones, neto:c.neto,
+    createdAt:new Date().toISOString()
+  };
+  const w=c.w;
+  c.prestamosCobrar.forEach(p=>{ p.pagosHechos++; if(p.pagosHechos>=p.periodos) p.activo=false; });
+  if(c.retardos>0){ DB.retardos.push({ id:uid(), workerId:c.wId, fecha:c.fin, dias:c.retardos, nominaId:nomina.id }); }
+  if(c.primaAplica&&c.primaMonto>0){
+    const pendientes=DB.vacaciones.filter(v=>v.workerId===c.wId&&v.primaPagada!=='si');
+    nomina.primaVacacionalIds=pendientes.map(v=>v.id);
+    pendientes.forEach(v=>{ v.primaPagada='si'; v.fechaPago=c.fin; });
+  } else { nomina.primaVacacionalIds=[]; }
+  DB.nominas.push(nomina);
+  save();
+  renderNominaHistorial();
+  renderPrestamosNomina(c.wId);
+  toast('Nómina guardada correctamente');
+}
+function eliminarNomina(id){
+  if(!confirm('¿Eliminar esta nómina? Se revertirán los pagos de préstamos, retardos y prima vacacional asociados.')) return;
+  const n=DB.nominas.find(x=>x.id===id); if(!n) return;
+  const w=getWorkerById(n.workerId);
+  if(w&&n.prestamosIds){
+    n.prestamosIds.forEach(pid=>{
+      const p=(w.prestamos||[]).find(x=>x.id===pid);
+      if(p){ p.pagosHechos=Math.max(0,p.pagosHechos-1); p.activo=true; }
+    });
+  }
+  DB.retardos=DB.retardos.filter(r=>r.nominaId!==id);
+  if(n.primaVacacionalIds&&n.primaVacacionalIds.length){
+    n.primaVacacionalIds.forEach(vid=>{ const v=DB.vacaciones.find(x=>x.id===vid); if(v) v.primaPagada='no'; });
+  }
+  DB.nominas=DB.nominas.filter(x=>x.id!==id);
+  save(); renderNominaHistorial(); toast('Nómina eliminada','#f76b6b');
+}
+function renderNominaHistorial(){
+  const tbody=document.getElementById('nom-tbody'); if(!tbody) return;
+  tbody.innerHTML=DB.nominas.length?DB.nominas.slice().reverse().map(n=>`<tr>
+    <td>${getWorkerName(n.workerId)}</td><td>${fmt(n.inicio)} – ${fmt(n.fin)}</td>
+    <td>${maskAmt(n.totalPercepciones)}</td><td>${maskAmt(n.totalDeducciones)}</td>
+    <td><strong style="color:var(--accent)">${maskAmt(n.neto)}</strong></td>
+    <td><button class="btn btn-primary btn-xs" onclick="descargarNominaPDF('${n.id}')">⬇</button>
+        <button class="btn btn-red btn-xs" onclick="eliminarNomina('${n.id}')">🗑</button></td>
+  </tr>`).join(''):'<tr><td colspan="6" style="text-align:center;color:var(--text3)">Sin nóminas procesadas</td></tr>';
+}
+function renderNomina(){
+  populateWorkerSelects();
+  renderNominaHistorial();
+  const calcWrap=document.getElementById('nom-calc-wrap');
+  if(calcWrap && calcWrap.style.display!=='none'){
+    const wId=document.getElementById('nom-worker').value;
+    if(wId) renderPrestamosNomina(wId);
+    actualizarCalculosNomina();
+  }
+}
+function descargarNominaPDF(nominaId){
+  let data;
+  if(nominaId){
+    const n=DB.nominas.find(x=>x.id===nominaId); if(!n){ alert('Nómina no encontrada.'); return; }
+    data={...n, w:getWorkerById(n.workerId)};
+  } else {
+    data=computeNominaMontos();
+    if(!data){ alert('Selecciona un trabajador y carga el periodo.'); return; }
+  }
+  unlockSalariesFlow(()=>imprimirReciboNomina(data));
+}
+function imprimirReciboNomina(d){
+  const w=d.w||getWorkerById(d.workerId);
+  const today=new Date().toLocaleDateString('es-MX',{year:'numeric',month:'long',day:'numeric'});
+  const rrhhNombre=DB.config?.rrhhNombre||'Responsable de Recursos Humanos';
+  const rrhhPuesto=DB.config?.rrhhPuesto||'Recursos Humanos';
+  const money=v=>'$'+Number(v||0).toFixed(2);
+  const percRows=[
+    ['Salario base del periodo ('+d.dias+' días)', money(d.salarioBase)],
+    d.horasExtra>0?['Tiempo extra ('+d.horasExtra+'h)', money(d.montoExtra)]:null,
+    d.diasComision>0?['Comisión de trabajo ('+d.diasComision+' día(s) x salario mín.)', money(d.montoComision)]:null,
+    d.reembolsos>0?['Reembolsos', money(d.reembolsos)]:null,
+    d.aguinaldoAplica?['Aguinaldo ('+d.aguinaldoDias+' días proporcional)', money(d.montoAguinaldo)]:null,
+    (d.primaAplica&&d.primaMonto>0)?['Prima vacacional', money(d.primaMonto)]:null
+  ].filter(Boolean);
+  const dedRows=[
+    d.diasAusencia>0?['Descuento por ausencia ('+d.diasAusencia+'d)', money(d.montoAusencia)]:null,
+    d.diasDescRetardos>0?['Descuento por retardos ('+d.retardos+' retardos = '+d.diasDescRetardos+'d)', money(d.montoRetardos)]:null,
+    d.horasDesc>0?['Descuento de horas ('+d.horasDesc+'h)', money(d.montoHoras)]:null,
+    d.montoPrestamo>0?['Descuento de préstamo de caja', money(d.montoPrestamo)]:null,
+    d.retenciones>0?['Retenciones otras'+(d.retencionesDesc?' ('+d.retencionesDesc+')':''), money(d.retenciones)]:null
+  ].filter(Boolean);
+  const rowsHtml=arr=>arr.length?arr.map(([k,v])=>`<tr><td class="lbl">${k}</td><td class="val">${v}</td></tr>`).join(''):'<tr><td class="lbl" colspan="2" style="text-align:center;color:#999">Sin movimientos</td></tr>';
+  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Recibo de Nómina</title>
+  <style>
+  @page { size: 139.7mm 215.9mm; margin: 8mm 9mm; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Segoe UI',Arial,sans-serif; color:#1a1a2e; font-size:8.3px; background:#fff; }
+  .page { width:100%; }
+  .header { display:flex; align-items:center; justify-content:space-between; padding-bottom:5px; border-bottom:2px solid #0d2d6b; margin-bottom:7px; }
+  .logo-block { display:flex; align-items:center; gap:6px; }
+  .logo-badge { background:#f47920; color:#fff; font-size:11px; font-weight:900; padding:3px 7px; border-radius:4px; }
+  .logo-text { font-size:6.3px; color:#555; line-height:1.3; }
+  .logo-text strong { color:#0d2d6b; font-size:6.8px; display:block; }
+  .doc-title { font-size:10.5px; font-weight:800; color:#0d2d6b; text-align:right; }
+  .doc-date { font-size:6.3px; color:#888; text-align:right; margin-top:1px; }
+  .worker-box { background:#f5f7ff; border:1px solid #dde4f5; border-radius:5px; padding:5px 7px; margin-bottom:7px; }
+  .worker-box .name { font-size:9.5px; font-weight:700; color:#0d2d6b; }
+  .worker-box .meta { font-size:7px; color:#555; margin-top:1px; }
+  .sec-title { font-size:7.6px; font-weight:700; color:#fff; background:#0d2d6b; padding:3px 6px; border-radius:3px 3px 0 0; margin-top:6px; }
+  .sec-title.ded { background:#a33322; }
+  table { width:100%; border-collapse:collapse; }
+  .lbl { font-size:7.2px; color:#333; padding:2.5px 6px; border:1px solid #dde4f5; }
+  .val { font-size:7.2px; color:#1a1a2e; text-align:right; padding:2.5px 6px; border:1px solid #dde4f5; width:26%; font-weight:600; }
+  .totals { margin-top:7px; border:1px solid #dde4f5; border-radius:5px; overflow:hidden; }
+  .trow { display:flex; justify-content:space-between; padding:3.5px 8px; font-size:7.6px; border-bottom:1px solid #eee; }
+  .trow.neto { background:#0d2d6b; color:#fff; font-size:9px; font-weight:800; padding:6px 8px; }
+  .firmas { display:flex; justify-content:space-between; margin-top:16px; gap:8px; }
+  .firma-box { flex:1; text-align:center; }
+  .firma-line { border-top:1px solid #aaa; margin-top:20px; padding-top:3px; font-size:6.3px; color:#555; }
+  .firma-name { font-size:6.6px; font-weight:600; color:#0d2d6b; }
+  .footer { text-align:center; padding-top:6px; border-top:1px solid #dde4f5; margin-top:10px; font-size:6px; color:#aaa; }
+  @media print { body { print-color-adjust:exact; -webkit-print-color-adjust:exact; } }
+  </style></head><body>
+  <div class="page">
+    <div class="header">
+      <div class="logo-block">
+        <div class="logo-badge">SR</div>
+        <div class="logo-text"><strong>SR Consulting</strong>Recibo de Nómina</div>
+      </div>
+      <div><div class="doc-title">RECIBO DE NÓMINA</div><div class="doc-date">${today}</div></div>
+    </div>
+    <div class="worker-box">
+      <div class="name">${w?.nombre||'—'}</div>
+      <div class="meta">Puesto: ${w?.puesto||'—'} · NSS: ${w?.nss||'—'}</div>
+      <div class="meta">Periodo: ${fmt(d.inicio)} al ${fmt(d.fin)} (${d.dias} días) · Salario diario: ${money(d.salarioDiario)}</div>
+    </div>
+    <div class="sec-title">PERCEPCIONES</div>
+    <table>${rowsHtml(percRows)}</table>
+    <div class="sec-title ded">DEDUCCIONES</div>
+    <table>${rowsHtml(dedRows)}</table>
+    <div class="totals">
+      <div class="trow"><span>Total Percepciones</span><strong>${money(d.totalPercepciones)}</strong></div>
+      <div class="trow"><span>Total Deducciones</span><strong>${money(d.totalDeducciones)}</strong></div>
+      <div class="trow neto"><span>NETO A PAGAR</span><strong>${money(d.neto)}</strong></div>
+    </div>
+    <div class="firmas">
+      <div class="firma-box"><div class="firma-line">Firma del Trabajador</div><div class="firma-name">Recibí de conformidad</div></div>
+      <div class="firma-box"><div class="firma-line">${rrhhNombre}</div><div class="firma-name">${rrhhPuesto}</div></div>
+    </div>
+    <div class="footer">SR Consulting · Documento generado por CMR-RH v3.0</div>
+  </div>
+  <script>window.onload=()=>{window.print()}<\/script>
+  </body></html>`;
+  const win=window.open('','_blank');
+  win.document.write(html); win.document.close();
+}
+
+// ===== INSUMOS (INTEGRADO) =====
+function insumoEstado(fechaProx, estado){
+  if(['Completado','Pagado'].includes(estado)) return {text:'Completado',badge:'badge-green'};
+  const date=new Date(fechaProx); date.setHours(0,0,0,0);
+  const now=new Date(); now.setHours(0,0,0,0);
+  const diff=Math.ceil((date-now)/86400000);
+  if(diff<0) return {text:'Vencido',badge:'badge-red'};
+  if(diff<=7) return {text:'Próximo',badge:'badge-yellow'};
+  return {text:'En tiempo',badge:'badge-blue'};
+}
+function calcInsumosStats(){
+  const now=new Date(); now.setHours(0,0,0,0);
+  const next7=new Date(now.getTime()+7*86400000);
+  const all=[...DB.insumos,...DB.suscripciones];
+  const active=all.filter(i=>!['Completado','Pagado','Cancelado'].includes(i.estado));
+  const vencidos=active.filter(i=>new Date(i.fechaProx)<now).length;
+  const proximos=active.filter(i=>{ const d=new Date(i.fechaProx); return d>=now&&d<=next7; }).length;
+  return { totalInsumos:DB.insumos.length, totalSuscripciones:DB.suscripciones.length, vencidos, proximos };
+}
+function proximaFechaFrecuencia(actual,freq){
+  const d=new Date(actual);
+  const map={Semanal:[7,'d'],Mensual:[1,'m'],Bimestral:[2,'m'],Trimestral:[3,'m'],Semestral:[6,'m'],Anual:[12,'m']};
+  const [n,unit]=map[freq]||[1,'m'];
+  if(unit==='d') d.setDate(d.getDate()+n); else d.setMonth(d.getMonth()+n);
+  return d.toISOString().slice(0,10);
+}
+function renderInsumosDashboard(){
+  const s=calcInsumosStats();
+  const stats=document.getElementById('ins-dash-stats'); if(!stats) return;
+  stats.innerHTML=`
+    <div class="stat-card"><div class="stat-label">Insumos Registrados</div><div class="stat-value" style="color:var(--accent)">${s.totalInsumos}</div></div>
+    <div class="stat-card"><div class="stat-label">Suscripciones</div><div class="stat-value" style="color:var(--blue)">${s.totalSuscripciones}</div></div>
+    <div class="stat-card" style="border-top-color:var(--yellow)"><div class="stat-label">Próximos 7 días</div><div class="stat-value" style="color:var(--yellow)">${s.proximos}</div></div>
+    <div class="stat-card" style="border-top-color:var(--red)"><div class="stat-label">Vencidos</div><div class="stat-value" style="color:var(--red)">${s.vencidos}</div></div>`;
+  const items=[...DB.insumos,...DB.suscripciones].filter(i=>!['Completado','Pagado'].includes(i.estado))
+    .sort((a,b)=>new Date(a.fechaProx)-new Date(b.fechaProx)).slice(0,8);
+  document.getElementById('ins-dash-tbody').innerHTML=items.length?items.map(i=>{
+    const st=insumoEstado(i.fechaProx,i.estado);
+    return `<tr><td>${i.nombre}</td><td>${i.categoria||'—'}</td><td>${fmt(i.fechaProx)}</td>
+      <td><span class="badge ${st.badge}">${st.text}</span></td><td>$${Number(i.monto||0).toFixed(2)}</td></tr>`;
+  }).join(''):'<tr><td colspan="5" style="text-align:center;color:var(--text3)">Sin vencimientos pendientes</td></tr>';
+}
+function limpiarFormInsumo(){
+  document.getElementById('ins-i-id').value='';
+  ['ins-i-nombre','ins-i-categoria','ins-i-monto','ins-i-fecha','ins-i-responsable','ins-i-proveedor'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('ins-i-frecuencia').value='Mensual';
+  document.getElementById('ins-i-prioridad').value='Media';
+  document.getElementById('ins-i-estado').value='Pendiente';
+  document.getElementById('ins-form-title').textContent='📦 Nuevo Insumo';
+}
+function guardarInsumo(){
+  const id=document.getElementById('ins-i-id').value;
+  const nombre=document.getElementById('ins-i-nombre').value.trim();
+  const categoria=document.getElementById('ins-i-categoria').value.trim();
+  const fechaProx=document.getElementById('ins-i-fecha').value;
+  if(!nombre||!categoria||!fechaProx){ alert('Nombre, categoría y próxima fecha son obligatorios.'); return; }
+  const item={ id:id||uid(), nombre, categoria, monto:parseFloat(document.getElementById('ins-i-monto').value)||0,
+    fechaProx, frecuencia:document.getElementById('ins-i-frecuencia').value,
+    responsable:document.getElementById('ins-i-responsable').value.trim(),
+    proveedor:document.getElementById('ins-i-proveedor').value.trim(),
+    prioridad:document.getElementById('ins-i-prioridad').value, estado:document.getElementById('ins-i-estado').value };
+  if(id){ const i=DB.insumos.findIndex(x=>x.id===id); if(i>=0) DB.insumos[i]=item; }
+  else DB.insumos.push(item);
+  save(); limpiarFormInsumo(); renderInsumosSection(); toast('Insumo guardado');
+}
+function editarInsumo(id){
+  const it=DB.insumos.find(x=>x.id===id); if(!it) return;
+  document.getElementById('ins-i-id').value=it.id;
+  document.getElementById('ins-i-nombre').value=it.nombre;
+  document.getElementById('ins-i-categoria').value=it.categoria;
+  document.getElementById('ins-i-monto').value=it.monto;
+  document.getElementById('ins-i-fecha').value=it.fechaProx;
+  document.getElementById('ins-i-frecuencia').value=it.frecuencia||'Mensual';
+  document.getElementById('ins-i-responsable').value=it.responsable||'';
+  document.getElementById('ins-i-proveedor').value=it.proveedor||'';
+  document.getElementById('ins-i-prioridad').value=it.prioridad||'Media';
+  document.getElementById('ins-i-estado').value=it.estado||'Pendiente';
+  document.getElementById('ins-form-title').textContent='✏️ Editar Insumo';
+  const btn=document.querySelectorAll('#ins-tabs .tab-btn')[1];
+  if(btn) switchTab('ins','insumos',btn);
+}
+function eliminarInsumo(id){
+  if(!confirm('¿Eliminar este insumo?')) return;
+  DB.insumos=DB.insumos.filter(x=>x.id!==id);
+  save(); renderInsumosSection(); toast('Eliminado','#f76b6b');
+}
+function marcarInsumoComprado(id){
+  const it=DB.insumos.find(x=>x.id===id); if(!it) return;
+  DB.historialInsumos.push({ id:uid(), nombre:it.nombre, tipo:'Insumo', fecha:new Date().toISOString().slice(0,10), monto:it.monto, responsable:it.responsable||'—' });
+  it.fechaUltima=new Date().toISOString().slice(0,10);
+  it.fechaProx=proximaFechaFrecuencia(it.fechaProx,it.frecuencia);
+  it.estado='Completado';
+  save(); renderInsumosSection(); toast('Insumo marcado como comprado');
+}
+function renderInsumosTabla(){
+  const tbody=document.getElementById('ins-tbody'); if(!tbody) return;
+  tbody.innerHTML=DB.insumos.length?DB.insumos.map(i=>{
+    const st=insumoEstado(i.fechaProx,i.estado);
+    return `<tr><td>${i.nombre}</td><td>${i.categoria||'—'}</td><td>${fmt(i.fechaProx)}</td>
+      <td><span class="badge ${st.badge}">${st.text}</span></td><td>$${Number(i.monto||0).toFixed(2)}</td>
+      <td>${i.responsable||'—'}</td>
+      <td style="white-space:nowrap">
+        <button class="btn btn-green btn-xs" onclick="marcarInsumoComprado('${i.id}')" title="Marcar comprado">✔</button>
+        <button class="btn btn-secondary btn-xs" onclick="editarInsumo('${i.id}')">✏️</button>
+        <button class="btn btn-red btn-xs" onclick="eliminarInsumo('${i.id}')">🗑</button>
+      </td></tr>`;
+  }).join(''):'<tr><td colspan="7" style="text-align:center;color:var(--text3);padding:24px">Sin insumos registrados</td></tr>';
+}
+function limpiarFormSuscripcion(){
+  document.getElementById('sus-i-id').value='';
+  ['sus-i-nombre','sus-i-categoria','sus-i-monto','sus-i-fecha','sus-i-metodo','sus-i-correo','sus-i-responsable','sus-i-proveedor'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('sus-i-frecuencia').value='Mensual';
+  document.getElementById('sus-i-moneda').value='MXN';
+  document.getElementById('sus-i-prioridad').value='Media';
+  document.getElementById('sus-i-estado').value='Pendiente';
+  document.getElementById('sus-form-title').textContent='🔁 Nueva Suscripción';
+}
+function guardarSuscripcion(){
+  const id=document.getElementById('sus-i-id').value;
+  const nombre=document.getElementById('sus-i-nombre').value.trim();
+  const categoria=document.getElementById('sus-i-categoria').value.trim();
+  const fechaProx=document.getElementById('sus-i-fecha').value;
+  if(!nombre||!categoria||!fechaProx){ alert('Nombre, categoría y próxima fecha son obligatorios.'); return; }
+  const item={ id:id||uid(), nombre, categoria, monto:parseFloat(document.getElementById('sus-i-monto').value)||0,
+    fechaProx, frecuencia:document.getElementById('sus-i-frecuencia').value, moneda:document.getElementById('sus-i-moneda').value,
+    metodo:document.getElementById('sus-i-metodo').value.trim(), correo:document.getElementById('sus-i-correo').value.trim(),
+    responsable:document.getElementById('sus-i-responsable').value.trim(), proveedor:document.getElementById('sus-i-proveedor').value.trim(),
+    prioridad:document.getElementById('sus-i-prioridad').value, estado:document.getElementById('sus-i-estado').value };
+  if(id){ const i=DB.suscripciones.findIndex(x=>x.id===id); if(i>=0) DB.suscripciones[i]=item; }
+  else DB.suscripciones.push(item);
+  save(); limpiarFormSuscripcion(); renderInsumosSection(); toast('Suscripción guardada');
+}
+function editarSuscripcion(id){
+  const it=DB.suscripciones.find(x=>x.id===id); if(!it) return;
+  document.getElementById('sus-i-id').value=it.id;
+  document.getElementById('sus-i-nombre').value=it.nombre;
+  document.getElementById('sus-i-categoria').value=it.categoria;
+  document.getElementById('sus-i-monto').value=it.monto;
+  document.getElementById('sus-i-fecha').value=it.fechaProx;
+  document.getElementById('sus-i-frecuencia').value=it.frecuencia||'Mensual';
+  document.getElementById('sus-i-moneda').value=it.moneda||'MXN';
+  document.getElementById('sus-i-metodo').value=it.metodo||'';
+  document.getElementById('sus-i-correo').value=it.correo||'';
+  document.getElementById('sus-i-responsable').value=it.responsable||'';
+  document.getElementById('sus-i-proveedor').value=it.proveedor||'';
+  document.getElementById('sus-i-prioridad').value=it.prioridad||'Media';
+  document.getElementById('sus-i-estado').value=it.estado||'Pendiente';
+  document.getElementById('sus-form-title').textContent='✏️ Editar Suscripción';
+  const btn=document.querySelectorAll('#ins-tabs .tab-btn')[2];
+  if(btn) switchTab('ins','suscripciones',btn);
+}
+function eliminarSuscripcion(id){
+  if(!confirm('¿Eliminar esta suscripción?')) return;
+  DB.suscripciones=DB.suscripciones.filter(x=>x.id!==id);
+  save(); renderInsumosSection(); toast('Eliminado','#f76b6b');
+}
+function marcarSuscripcionPagada(id){
+  const it=DB.suscripciones.find(x=>x.id===id); if(!it) return;
+  DB.historialInsumos.push({ id:uid(), nombre:it.nombre, tipo:'Suscripcion', fecha:new Date().toISOString().slice(0,10), monto:it.monto, responsable:it.responsable||'—' });
+  it.fechaUltima=new Date().toISOString().slice(0,10);
+  it.fechaProx=proximaFechaFrecuencia(it.fechaProx,it.frecuencia);
+  it.estado='Pagado';
+  save(); renderInsumosSection(); toast('Suscripción marcada como pagada');
+}
+function renderSuscripcionesTabla(){
+  const tbody=document.getElementById('sus-tbody'); if(!tbody) return;
+  tbody.innerHTML=DB.suscripciones.length?DB.suscripciones.map(s=>{
+    const st=insumoEstado(s.fechaProx,s.estado);
+    return `<tr><td>${s.nombre}</td><td>${s.categoria||'—'}</td><td>${fmt(s.fechaProx)}</td><td>${s.frecuencia||'—'}</td>
+      <td>$${Number(s.monto||0).toFixed(2)} <small>${s.moneda||'MXN'}</small></td><td>${s.responsable||'—'}</td>
+      <td><span class="badge ${st.badge}">${st.text}</span></td>
+      <td style="white-space:nowrap">
+        <button class="btn btn-green btn-xs" onclick="marcarSuscripcionPagada('${s.id}')" title="Marcar pagada">✔</button>
+        <button class="btn btn-secondary btn-xs" onclick="editarSuscripcion('${s.id}')">✏️</button>
+        <button class="btn btn-red btn-xs" onclick="eliminarSuscripcion('${s.id}')">🗑</button>
+      </td></tr>`;
+  }).join(''):'<tr><td colspan="8" style="text-align:center;color:var(--text3);padding:24px">Sin suscripciones registradas</td></tr>';
+}
+function renderInsumosAlertas(){
+  const body=document.getElementById('ins-alertas-body'); if(!body) return;
+  const all=[...DB.insumos,...DB.suscripciones];
+  const items=all.filter(i=>['Vencido','Próximo'].includes(insumoEstado(i.fechaProx,i.estado).text))
+    .sort((a,b)=>new Date(a.fechaProx)-new Date(b.fechaProx));
+  if(!items.length){ body.innerHTML='<p style="color:var(--text3);font-size:.8rem;padding:14px 0">✔ Todo al día. No hay alertas pendientes.</p>'; return; }
+  body.innerHTML=`<div class="table-wrap"><table><thead><tr><th>Registro</th><th>Categoría</th><th>Vence</th><th>Responsable</th><th>Estado</th><th>Acción</th></tr></thead><tbody>
+    ${items.map(i=>{ const st=insumoEstado(i.fechaProx,i.estado); const isIns=DB.insumos.some(x=>x.id===i.id);
+      return `<tr><td>${i.nombre}</td><td>${i.categoria||'—'}</td><td>${fmt(i.fechaProx)}</td><td>${i.responsable||'—'}</td>
+      <td><span class="badge ${st.badge}">${st.text}</span></td>
+      <td><button class="btn btn-primary btn-xs" onclick="${isIns?`marcarInsumoComprado('${i.id}')`:`marcarSuscripcionPagada('${i.id}')`}">Resolver</button></td></tr>`;
+    }).join('')}</tbody></table></div>`;
+}
+function renderInsumosHistorial(){
+  const tbody=document.getElementById('ins-hist-tbody'); if(!tbody) return;
+  tbody.innerHTML=DB.historialInsumos.length?DB.historialInsumos.slice().reverse().map(h=>`<tr>
+    <td>${h.nombre}</td><td><span class="badge badge-blue">${h.tipo}</span></td><td>${fmt(h.fecha)}</td>
+    <td>$${Number(h.monto||0).toFixed(2)}</td><td>${h.responsable||'—'}</td></tr>`).join(''):'<tr><td colspan="5" style="text-align:center;color:var(--text3)">Sin historial</td></tr>';
+}
+function renderInsumosReportes(){
+  const stats=document.getElementById('ins-rep-stats'); if(!stats) return;
+  const totalInsumos=DB.insumos.reduce((s,i)=>s+Number(i.monto||0),0);
+  const totalSubs=DB.suscripciones.reduce((s,i)=>s+Number(i.monto||0),0);
+  stats.innerHTML=`
+    <div class="stat-card"><div class="stat-label">Total Estimado Insumos</div><div class="stat-value" style="color:var(--accent)">$${totalInsumos.toFixed(0)}</div></div>
+    <div class="stat-card"><div class="stat-label">Total Estimado Suscripciones</div><div class="stat-value" style="color:var(--blue)">$${totalSubs.toFixed(0)}</div></div>
+    <div class="stat-card"><div class="stat-label">Gasto Anual Estimado</div><div class="stat-value" style="color:var(--green)">$${((totalInsumos+totalSubs)*12).toFixed(0)}</div></div>`;
+  const cats={};
+  [...DB.insumos,...DB.suscripciones].forEach(i=>{ const k=i.categoria||'Sin categoría'; cats[k]=(cats[k]||0)+Number(i.monto||0); });
+  const entries=Object.entries(cats);
+  const max=Math.max(1,...entries.map(([,v])=>v));
+  document.getElementById('ins-rep-bar').innerHTML=entries.length?entries.map(([cat,v])=>`
+    <div class="bar-row"><span class="bar-label" title="${cat}">${cat}</span>
+    <div class="bar-track"><div class="bar-fill" style="width:${Math.round(v/max*100)}%;background:var(--accent)"></div></div>
+    <span class="bar-val">$${v.toFixed(0)}</span></div>`).join(''):'<p style="color:var(--text3);font-size:.76rem">Sin datos</p>';
+}
+function exportarInsumosCSV(){
+  let csv='REPORTE INSUMOS Y SUSCRIPCIONES - SR CONSULTING\n\n';
+  csv+='=== INSUMOS ===\nNombre,Categoría,Próx. Fecha,Frecuencia,Monto,Responsable,Proveedor,Prioridad,Estado\n';
+  DB.insumos.forEach(i=>{ csv+=`"${i.nombre}","${i.categoria||''}","${i.fechaProx||''}","${i.frecuencia||''}","$${Number(i.monto||0).toFixed(2)}","${i.responsable||''}","${i.proveedor||''}","${i.prioridad||''}","${i.estado||''}"\n`; });
+  csv+='\n=== SUSCRIPCIONES ===\nNombre,Categoría,Próx. Fecha,Frecuencia,Monto,Moneda,Responsable,Estado\n';
+  DB.suscripciones.forEach(s=>{ csv+=`"${s.nombre}","${s.categoria||''}","${s.fechaProx||''}","${s.frecuencia||''}","$${Number(s.monto||0).toFixed(2)}","${s.moneda||'MXN'}","${s.responsable||''}","${s.estado||''}"\n`; });
+  csv+='\n=== HISTORIAL ===\nNombre,Tipo,Fecha,Monto,Responsable\n';
+  DB.historialInsumos.forEach(h=>{ csv+=`"${h.nombre}","${h.tipo}","${h.fecha}","$${Number(h.monto||0).toFixed(2)}","${h.responsable||''}"\n`; });
+  const blob=new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='Reporte_Insumos_SR.csv'; a.click();
+  toast('Reporte exportado');
+}
+function renderInsumosSection(){
+  renderInsumosDashboard(); renderInsumosTabla(); renderSuscripcionesTabla();
+  renderInsumosAlertas(); renderInsumosHistorial(); renderInsumosReportes();
+}
+
+// ===== INIT =====
+applySalaryEyeUI();
+const _nomAnio=document.getElementById('nom-anio'); if(_nomAnio) _nomAnio.value=new Date().getFullYear();
+renderDashboard();
+renderWorkerList();
+populateWorkerSelects();
+document.getElementById('topbar-rrhh-name').textContent=DB.config.rrhhNombre?'RRHH: '+DB.config.rrhhNombre:'';
+loadFromSupabase();
+</script>
+</body>
+</html>
