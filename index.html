@@ -3,6 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#4a2fc4">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CMR RH">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/iconos/icono-192.png">
+<link rel="apple-touch-icon" href="/iconos/apple-touch-icon.png">
 <title>CMR · SR Consulting · Recursos Humanos</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
@@ -69,6 +75,14 @@ button,input,select,textarea { font-family:inherit; }
 @media (prefers-reduced-motion:reduce) { .login-mono i { animation:none; } }
 .login-card { position:relative; width:100%; max-width:400px; margin:auto 0; background:var(--surface); color:var(--text); border-radius:24px; box-shadow:0 24px 60px -12px rgba(22,8,84,.55); }
 .login-body { padding:36px 34px 36px; }
+#instalar-btn { background:#fff; color:#5b46d6; border-color:#d3d7e1; }
+#visor { position:fixed; inset:0; z-index:10001; background:var(--surface); display:flex; flex-direction:column; }
+.visor-barra { display:flex; justify-content:space-between; gap:8px; padding:10px 12px; border-bottom:1px solid var(--border); }
+#visor iframe { flex:1; width:100%; border:0; background:#fff; }
+#guia-instalar { position:fixed; inset:0; z-index:10002; background:rgba(22,8,84,.6); display:flex; align-items:flex-end; justify-content:center; padding:16px; }
+.guia-caja { width:100%; max-width:420px; background:#fff; color:#292d34; border-radius:20px; padding:24px; }
+.guia-caja h2 { font-size:1.2rem; margin:0 0 12px; } .guia-caja ol { margin:0 0 18px; padding-left:22px; line-height:1.7; font-size:.95rem; }
+#visor[hidden], #guia-instalar[hidden], #instalar-btn[hidden] { display:none; }
 .login-logo { display:block; height:132px; width:auto; margin:0 0 22px -4px; }
 .login-body h1 { font-size:1.55rem; font-weight:700; letter-spacing:-.025em; line-height:1.2; margin:0 0 4px; }
 .login-body h1+p { color:var(--text2); font-size:.9rem; margin:0 0 22px; }
@@ -395,10 +409,13 @@ tr:last-child td { border-bottom:none; }
         <div class="form-group"><label for="login-pass">Contraseña</label><input type="password" id="login-pass" class="form-control" autocomplete="current-password" required></div>
         <p id="login-error" role="alert" style="display:none">Usuario o contraseña incorrectos. Revísalos e intenta de nuevo.</p>
         <button type="submit" class="btn btn-primary" id="login-btn">Ingresar</button>
+        <button type="button" class="btn btn-secondary" id="instalar-btn" onclick="instalarApp()" hidden>Instalar en este dispositivo</button>
       </form>
     </div>
   </div>
 </div>
+<div id="visor" role="dialog" aria-modal="true" aria-label="Documento" hidden><div class="visor-barra"><button type="button" class="btn btn-secondary" onclick="cerrarVisor()">Cerrar</button><button type="button" class="btn btn-primary" id="visor-imprimir" onclick="document.getElementById('visor-hoja').contentWindow.print()">Imprimir o guardar PDF</button></div><iframe id="visor-hoja" title="Documento"></iframe></div>
+<div id="guia-instalar" role="dialog" aria-modal="true" aria-labelledby="guia-titulo" hidden><div class="guia-caja"><h2 id="guia-titulo">Instalar CMR RH</h2><ol id="guia-pasos"></ol><button type="button" class="btn btn-primary" onclick="document.getElementById('guia-instalar').hidden=true">Entendido</button></div></div>
 <!-- SIDEBAR -->
 <div id="sidebar">
   <div id="sidebar-logo">
@@ -1555,6 +1572,29 @@ function applyDbDefaults(){
 applyDbDefaults();
 let salaryVisible=false;
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+// ===== APP INSTALADA =====
+const esInstalada=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const esIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let _instalar=null;
+function cerrarVisor(){ document.getElementById('visor').hidden=true; document.getElementById('visor-hoja').srcdoc=''; }
+// En la app instalada no hay pestañas: los documentos se abren en un visor con botón para regresar
+function abrirVentana(){
+  if(!esInstalada()) return window.open('','_blank');
+  const v=document.getElementById('visor'), h=document.getElementById('visor-hoja'), b=document.getElementById('visor-imprimir'); let html='';
+  const mostrar=(x,imp)=>{ h.srcdoc=x; b.hidden=!imp; v.hidden=false; };
+  return { document:{ write:x=>{ html+=x; }, close:()=>mostrar(html.replace(/<script>window\.onload=[^]*?<\/script>/g,'').replace('<head>','<head><meta name="viewport" content="width=device-width">'),true) }, close:cerrarVisor,
+    set location(u){ const img=/\.(jpe?g|png|webp)(\?|$)/i.test(u); mostrar('<body style="margin:0;padding:16px;font:16px sans-serif;text-align:center"><p><a target="_blank" rel="noopener" href="'+esc(u)+'">Abrir archivo</a></p>'+(img?'<img style="max-width:100%" alt="" src="'+esc(u)+'">':''),false); } };
+}
+async function instalarApp(){
+  if(_instalar){ const p=_instalar; _instalar=null; p.prompt(); await p.userChoice; revisarInstalar(); return; }
+  document.getElementById('guia-pasos').innerHTML=(esIOS?['Abre esta página en <strong>Safari</strong>.','Toca <strong>Compartir</strong> (cuadro con flecha hacia arriba).','Elige <strong>Agregar a inicio</strong> y confirma con <strong>Agregar</strong>.']:['Abre esta página en <strong>Chrome</strong>.','Toca el menú de tres puntos.','Elige <strong>Instalar aplicación</strong> o <strong>Agregar a pantalla principal</strong>.']).map(x=>'<li>'+x+'</li>').join('');
+  document.getElementById('guia-instalar').hidden=false;
+}
+function revisarInstalar(){ document.getElementById('instalar-btn').hidden=esInstalada()||!(_instalar||esIOS||/Android/.test(navigator.userAgent)); }
+window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); _instalar=e; revisarInstalar(); });
+window.addEventListener('appinstalled',()=>{ _instalar=null; document.getElementById('instalar-btn').hidden=true; });
+if('serviceWorker' in navigator&&location.protocol==='https:'||location.hostname==='localhost') navigator.serviceWorker.register('/sw.js').catch(e=>console.error('Sin modo instalable:',e));
+revisarInstalar();
 function toast(msg, color='var(--c-green)'){
   const t=document.getElementById('toast');
   t.textContent=msg; t.style.setProperty('--dot',color); t.classList.add('show');
@@ -2178,7 +2218,7 @@ async function subirArchivo(archivo,carpeta){
   return { path, nombre:archivo.name };
 }
 async function verArchivo(path){
-  const v=window.open('','_blank');
+  const v=abrirVentana();
   const { data } = supabaseClient?await supabaseClient.storage.from(BUCKET).createSignedUrl(path,300):{};
   if(data?.signedUrl) v.location=data.signedUrl; else { v.close(); alert('No se pudo abrir el archivo. Revisa tu conexión.'); }
 }
@@ -2329,7 +2369,7 @@ async function quitarFoto(path){
   const { error } = await supabaseClient.storage.from(BUCKET).remove([path]); if(error){ alert('No se pudo eliminar la foto. Revisa tu conexión.'); return; }
   const c=DB.cursos.find(x=>x.fotos?.some(f=>f.path===path)); if(c){ c.fotos=c.fotos.filter(f=>f.path!==path); save(); } renderFotos(); renderCapacitacion();
 }
-function abrirImpresion(html){ const v=window.open('','_blank'); if(!v){ alert('El navegador bloqueó la ventana. Permite las ventanas emergentes para este sitio.'); return; } v.document.write(html); v.document.close(); }
+function abrirImpresion(html){ const v=abrirVentana(); if(!v){ alert('El navegador bloqueó la ventana. Permite las ventanas emergentes para este sitio.'); return; } v.document.write(html); v.document.close(); }
 const IMPRIMIR='<script>window.onload=()=>document.fonts.ready.then(()=>window.print())<\/script>';
 function imprimirPlan(){
   const a=anioCap(), l=cursosDe(a); if(!l.length){ alert('No hay cursos en el plan '+a+'.'); return; }
@@ -2423,7 +2463,7 @@ function emitirConstancias(wId){
   imprimirDiplomas(ps.map(p=>({ nombre:getWorkerName(p.workerId), curso:c.nombre, fecha:fechaLarga(c.inicio,c.fin), horas:c.horas+(c.horas===1?' hora':' horas'), instructor:c.instructor })));
 }
 async function imprimirDiplomas(lista){
-  const d=DB.config.diploma, v=window.open('','_blank'); if(!v){ alert('El navegador bloqueó la ventana. Permite las ventanas emergentes para este sitio.'); return; }
+  const d=DB.config.diploma, v=abrirVentana(); if(!v){ alert('El navegador bloqueó la ventana. Permite las ventanas emergentes para este sitio.'); return; }
   try{
     const img=await imagenPlantilla(), hor=d.w>=d.h, [pw,ph]=hor?[279.4,215.9]:[215.9,279.4], k=Math.min(pw/d.w,ph/d.h);
     v.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Constancias de participación</title><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600&display=swap" rel="stylesheet"><style>@page{size:letter ${hor?'landscape':'portrait'};margin:0}*{margin:0;box-sizing:border-box}body{font-family:Montserrat,Arial,sans-serif;font-weight:600;print-color-adjust:exact;-webkit-print-color-adjust:exact}section{width:${pw}mm;height:${ph-0.3}mm;display:grid;place-items:center;overflow:hidden;break-after:page}section:last-of-type{break-after:auto}.hoja{position:relative;width:${d.w*k}mm;height:${d.h*k}mm;container-type:inline-size}img{width:100%;height:100%;display:block}span{position:absolute;transform:translate(-50%,-50%);text-align:center;width:max-content;max-width:84%;line-height:1.2}</style></head><body>${lista.map(p=>`<section><div class="hoja"><img src="${img}">${Object.entries(d.campos).filter(([k2,c])=>c.ver&&p[k2]).map(([k2,c])=>`<span style="left:${c.x}%;top:${c.y}%;font-size:${c.t}cqw;color:${esc(c.color)}">${esc(p[k2])}</span>`).join('')}</div></section>`).join('')}${IMPRIMIR}</body></html>`);
@@ -2961,7 +3001,7 @@ function printDoc(titulo, rows, nota){
   </div>
   <script>window.onload=()=>{window.print()}<\/script>
   </body></html>`;
-  const w=window.open('','_blank');
+  const w=abrirVentana();
   w.document.write(html); w.document.close();
 }
 
@@ -3380,7 +3420,7 @@ function imprimirReciboNomina(d){
   </div>
   <script>window.onload=()=>{window.print()}<\/script>
   </body></html>`;
-  const win=window.open('','_blank');
+  const win=abrirVentana();
   win.document.write(html); win.document.close();
 }
 
