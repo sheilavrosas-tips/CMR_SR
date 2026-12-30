@@ -350,6 +350,9 @@ tr:last-child td { border-bottom:none; }
   .btn,.modal,#sidebar,#toast { transition-property:opacity,background-color,border-color,visibility; }
   .btn:active,.theme-toggle:active { transform:none; }
 }
+/* NOM-035: ocupa toda el área de trabajo */
+#content:has(> #s-nom035.active) { padding:0; max-width:none; }
+#s-nom035 iframe { display:block; width:100%; height:calc(100dvh - 65px); border:none; }
 </style>
 </head>
 <body class="theme-light">
@@ -440,6 +443,8 @@ tr:last-child td { border-bottom:none; }
     <button type="button" class="nav-item" onclick="navigate('comisiones')"><span class="tile" data-c="blue"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>Comisiones</button>
     <button type="button" class="nav-item" onclick="navigate('descuentos')"><span class="tile" data-c="pink"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></span>Descuentos / Actas</button>
     <button type="button" class="nav-item" onclick="navigate('documentos')"><span class="tile" data-c="purple"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>Permisos / Docs</button>
+    <div class="nav-section">Confidencial</div>
+    <button type="button" class="nav-item" onclick="navigate('nom035')"><span class="tile" data-c="blue"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg></span>NOM-035</button>
     <div class="nav-section">Nómina · Insumos</div>
     <button type="button" class="nav-item" onclick="navigate('nomina')"><span class="tile" data-c="green"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="6" y1="15" x2="10" y2="15"/></svg></span>Nómina</button>
     <button type="button" class="nav-item" onclick="navigate('insumos')"><span class="tile" data-c="yellow"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></span>Insumos</button>
@@ -472,6 +477,7 @@ tr:last-child td { border-bottom:none; }
     </div>
   </div>
   <div id="content">
+    <div id="s-nom035" class="section"></div>
 
     <!-- DASHBOARD -->
     <div id="s-dashboard" class="section active">
@@ -1396,9 +1402,12 @@ tr:last-child td { border-bottom:none; }
 
 <script>
 // ===== SUPABASE =====
-const SUPABASE_URL = 'https://heyqnbhbfhgulmwrpazg.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_KKku87TBesV2TQQvIGA9yg_kjdJEq7U'; // clave pública: sin iniciar sesión no da acceso a datos
+const SUPABASE_URL = 'https://lsxizqvgmzyvgtlhonis.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_3s8NWwzA3RI-xiEyO6GOxQ_2HVTxqZq'; // clave pública: sin iniciar sesión no da acceso a datos
 const supabaseClient = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+// Los usa la sección NOM-035: la misma sesión, y una aparte para confirmar el código del correo
+window.nubeCMR = () => supabaseClient;
+window.nubeAparte = () => window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth:{ persistSession:false, autoRefreshToken:false, detectSessionInUrl:false, storageKey:'nom035-codigo' } });
 const TABLA = 'cmr_registros';
 const COLECCIONES = ['workers','vacaciones','renunciables','comisiones','ausencias','castigos','actas','documentos','retardos','nominas','insumos','suscripciones','historialInsumos','incapacidades','cursos'];
 const CLAVE_LOCAL = 'sr_cmr_rh_v2', CLAVE_PEND = 'sr_cmr_rh_v2_pend';
@@ -1527,6 +1536,7 @@ async function iniciarSesion(e){
   btn.disabled=false; btn.textContent='Ingresar';
 }
 async function cerrarSesion(){
+  quitarNom();
   if(_nubeLista) await sincronizar();
   if(calcularPendientes().length&&!confirm('Hay cambios que no se han guardado en la nube y se perderán al salir. ¿Salir de todas formas?')) return;
   _conSesion=false;
@@ -1604,6 +1614,7 @@ function toast(msg, color='var(--c-green)'){
 // ===== THEME =====
 function applyTheme(t){
   document.body.className='theme-'+(t||'light');
+  const nom=document.querySelector('#s-nom035 iframe'); if(nom&&nom.contentDocument?.body) nom.contentDocument.body.className=document.body.className;
   document.getElementById('theme-icon').innerHTML=t==='light'?'<svg class="ic" aria-hidden="true"><use href="#i-moon"/></svg>':'<svg class="ic" aria-hidden="true"><use href="#i-sun"/></svg>';
   document.getElementById('theme-label').textContent=t==='light'?'Modo Oscuro':'Modo Claro';
   document.getElementById('btn-dark').className='btn '+(t==='dark'?'btn-primary':'btn-secondary');
@@ -1821,14 +1832,18 @@ const sectionTitles={
   vacaciones:'Control de Vacaciones', incapacidades:'Control de Incapacidades', capacitacion:'Plan Anual de Capacitación', renunciables:'Días Renunciables',
   comisiones:'Comisiones de Trabajo', descuentos:'Descuentos y Actas',
   documentos:'Permisos y Documentos', nomina:'Nómina', insumos:'Insumos',
-  metricas:'Métricas y Reportes', configuracion:'Configuración del Sistema'
+  nom035:'NOM-035', metricas:'Métricas y Reportes', configuracion:'Configuración del Sistema'
 };
 function toggleMenu(abrir){ document.getElementById('sidebar').classList.toggle('open',abrir); }
 function syncTopbarTile(){
   document.querySelectorAll('.nav-item').forEach(n=>{ if(n.classList.contains('active')) n.setAttribute('aria-current','page'); else n.removeAttribute('aria-current'); });
   document.getElementById('topbar-tile').innerHTML=document.querySelector('.nav-item.active .tile')?.outerHTML||'';
 }
+// NOM-035 se carga al entrar y se quita al salir: siempre vuelve a pedir la clave
+function marcoNom(){ return document.querySelector('#s-nom035 iframe'); }
+function quitarNom(){ const m=marcoNom(); if(!m) return; try{ m.contentWindow.salirDeNom?.(); }catch(e){} m.remove(); }
 function navigate(sec){
+  if(marcoNom()&&sec!=='nom035'){ let sale=true; try{ sale=marcoNom().contentWindow.puedeSalir?.()??true; }catch(e){} if(!sale) return; quitarNom(); }
   document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
   document.getElementById('s-'+sec).classList.add('active');
@@ -1841,7 +1856,8 @@ function navigate(sec){
   else refreshSection(sec);
 }
 function refreshSection(sec){
-  if(sec==='dashboard') renderDashboard();
+  if(sec==='nom035'){ if(!marcoNom()) document.getElementById('s-nom035').innerHTML='<iframe src="nom035/index.html" title="NOM-035"></iframe>'; }
+  else if(sec==='dashboard') renderDashboard();
   else if(sec==='trabajadores') renderWorkerList();
   else if(sec==='vacaciones') renderVacaciones();
   else if(sec==='renunciables') renderRenunciables();

@@ -1,0 +1,6 @@
+// Guía de Referencia I, NOM-035-STPS-2018 (secciones II a IV)
+const PREGUNTAS = {
+  ii:['Recuerdos sobre lo que pasó', ['¿Ha tenido recuerdos recurrentes sobre el acontecimiento que le provocan malestares?','¿Ha tenido sueños de carácter recurrente sobre el acontecimiento, que le producen malestar?']],
+  iii:['Esfuerzo por evitar lo que lo recuerda', ['¿Se ha esforzado por evitar todo tipo de sentimientos, conversaciones o situaciones que le puedan recordar el acontecimiento?','¿Se ha esforzado por evitar todo tipo de actividades, lugares o personas que motivan recuerdos del acontecimiento?','¿Ha tenido dificultad para recordar alguna parte importante del evento?','¿Ha disminuido su interés en sus actividades cotidianas?','¿Se ha sentido usted alejado o distante de los demás?','¿Ha notado que tiene dificultad para expresar sus sentimientos?','¿Ha tenido la impresión de que su vida se va a acortar, que va a morir antes que otras personas o que tiene un futuro limitado?']],
+  iv:['Cómo le ha afectado', ['¿Ha tenido usted dificultades para dormir?','¿Ha estado particularmente irritable o le han dado arranques de coraje?','¿Ha tenido dificultad para concentrarse?','¿Ha estado nervioso o constantemente en alerta?','¿Se ha sobresaltado fácilmente por cualquier cosa?']]
+};

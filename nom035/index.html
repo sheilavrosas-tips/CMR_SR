@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CMR RH · NOM-035 </title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="cmr.css">
+<style>
+@font-face { font-family:Montserrat; src:url(montserrat.woff2) format('woff2'); font-weight:100 900; }
+[hidden] { display:none !important; }
+.fila { cursor:pointer; } .fila button { white-space:nowrap; background:none; border:none; font:inherit; font-weight:700; color:var(--accent-text); cursor:pointer; padding:0; }
+.vacio { padding:36px 12px; text-align:center; color:var(--text2); font-size:.86rem; }
+.relato { white-space:pre-wrap; overflow-wrap:anywhere; background:var(--surface2); border-radius:var(--r); padding:14px 16px; font-size:.88rem; line-height:1.6; margin-bottom:16px; }
+.datos { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px 18px; margin-bottom:16px; font-size:.84rem; }
+.datos dt { font-size:.75rem; color:var(--text3); } .datos dd { font-weight:600; overflow-wrap:anywhere; }
+.hilo { list-style:none; margin-bottom:12px; font-size:.83rem; } .hilo li { padding:9px 0; border-bottom:1px solid var(--border); white-space:pre-wrap; overflow-wrap:anywhere; } .hilo small { display:block; color:var(--text3); font-size:.75rem; }
+.modal h3 { font-size:.9rem; margin:20px 0 8px; }
+.modal details { font-size:.82rem; margin-bottom:14px; } .modal summary { cursor:pointer; font-weight:600; color:var(--accent-text); margin-bottom:8px; } .modal details li { margin:0 0 5px 18px; }
+.acciones { display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end; margin-top:18px; }
+.falla { color:var(--red); font-size:.82rem; font-weight:600; }
+.fila-top { display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; margin-bottom:14px; }
+.rol { width:auto; padding:7px 10px; font-size:.78rem; }
+.muestra { display:flex; gap:18px; align-items:flex-start; } .muestra svg { width:148px; height:148px; flex-shrink:0; background:#fff; border-radius:6px; }
+.muestra p { font-size:.82rem; color:var(--text2); margin-bottom:12px; } .muestra a { overflow-wrap:anywhere; color:var(--accent-text); font-size:.78rem; font-weight:600; }
+.pie-form { display:flex; gap:10px; align-items:center; }
+@media (max-width:560px) { .muestra { flex-direction:column; } }
+.eventos { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:16px; }
+.evento { background:var(--surface); border:1px solid var(--border); border-radius:10px; box-shadow:var(--shadow); overflow:hidden; padding:0; font:inherit; color:inherit; text-align:left; cursor:pointer; display:flex; flex-direction:column; }
+.evento:hover { border-color:var(--c-purple); }
+.evento .portada { height:140px; width:100%; object-fit:cover; background:var(--surface2); display:grid; place-items:center; color:var(--text3); font-size:.8rem; }
+.evento .cuerpo { padding:13px 15px 15px; font-size:.79rem; color:var(--text2); } .evento strong { display:block; font-size:.92rem; color:var(--text); margin:7px 0 3px; overflow-wrap:anywhere; }
+.fotos { display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:8px; margin-bottom:12px; } .fotos figure { position:relative; } .fotos img { width:100%; height:105px; object-fit:cover; border-radius:var(--r); display:block; }
+.fotos button { position:absolute; top:5px; right:5px; width:28px; height:28px; border:none; border-radius:50%; background:rgba(20,22,28,.78); color:#fff; cursor:pointer; }
+.temas label { display:flex; gap:8px; align-items:flex-start; font-size:.82rem; padding:4px 0; }
+.falta { list-style:none; font-size:.83rem; } .falta li { display:flex; gap:12px; align-items:flex-start; padding:10px 0; border-bottom:1px solid var(--border); } .falta li:last-child { border:none; } .falta .badge { flex-shrink:0; min-width:104px; text-align:center; } .falta small { display:block; color:var(--text2); font-size:.78rem; margin-top:1px; }
+.inciso { border-top:1px solid var(--border); } .inciso summary { padding:12px 2px; cursor:pointer; font-weight:600; font-size:.86rem; } .inciso summary span { float:right; font-weight:500; color:var(--text2); font-size:.79rem; }
+.medida { padding:12px 0 6px; border-top:1px dashed var(--border); } .medida > p { font-size:.83rem; font-weight:600; margin-bottom:8px; } .medida .rejilla { display:grid; grid-template-columns:minmax(0,1fr) 210px; gap:4px 14px; } @media (max-width:760px) { .medida .rejilla { grid-template-columns:1fr; } }
+#papel { display:none; }
+@page { size:letter; margin:0; }
+@media print {
+  body { display:block; background:#fff !important; color:#1a1a2e; } body > *:not(#papel) { display:none !important; } #papel { display:block; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+  .cartel { width:216mm; height:278mm; display:flex; flex-direction:column; text-align:center; overflow:hidden; }
+  .cartel .alto { background:#0d2d6b; color:#fff; border-bottom:3mm solid #f47920; padding:15mm 18mm 12mm; }
+  .cartel .alto p { font-size:14pt; font-weight:500; } .cartel h1 { font-size:35pt; line-height:1.12; letter-spacing:-.02em; margin-top:3mm; text-wrap:balance; }
+  .cartel .medio { flex:1; padding:9mm 20mm 0; } .cartel .medio > p { font-size:15pt; line-height:1.4; text-wrap:balance; }
+  .cartel svg { width:98mm; height:98mm; margin:6mm auto 2mm; display:block; } .cartel .url { font-size:10pt !important; color:#4c576c; }
+  .cartel ul { list-style:none; font-size:14pt; font-weight:600; line-height:1.65; margin-top:5mm; }
+  .cartel .bajo { padding:0 18mm 10mm; font-size:10pt; color:#4c576c; } .cartel .prueba { font-size:13pt !important; font-weight:800; color:#b3261e; margin-bottom:3mm; }
+  .exp { padding:16mm 18mm; font-size:10.5pt; line-height:1.5; } .exp h1 { font-size:16pt; color:#0d2d6b; border-bottom:1mm solid #0d2d6b; padding-bottom:3mm; margin-bottom:5mm; } .exp h2 { font-size:11.5pt; color:#0d2d6b; margin:6mm 0 2mm; }
+  .exp td { padding:1.8mm 2mm; border:1px solid #cfd6e4; font-size:10pt; } .exp td:first-child { width:38%; background:#f5f7ff; font-weight:600; } .exp p { white-space:pre-wrap; } .exp tr { break-inside:avoid; }
+  .firmas { display:flex; gap:14mm; margin-top:22mm; break-inside:avoid; } .firmas div { flex:1; border-top:1px solid #555; padding-top:2mm; text-align:center; font-size:9pt; }
+}
+/* Dentro del CMR: sin menú propio, con pestañas */
+#main { margin-left:0; } #content { padding-top:18px; }
+#barra { display:flex; align-items:center; gap:10px; padding:12px 28px 0; border-bottom:1px solid var(--border); background:var(--surface); }
+#barra nav { display:flex; gap:4px; overflow-x:auto; flex:1; min-width:0; scrollbar-width:none; } #barra .nav-item { width:auto; flex-shrink:0; margin:0; border-radius:var(--r) var(--r) 0 0; padding:9px 12px; white-space:nowrap; }
+#barra .nav-item.active { box-shadow:inset 0 -3px var(--accent); } #barra .btn { flex-shrink:0; margin-bottom:8px; }
+#acceso { width:100%; min-height:100vh; display:grid; place-items:center; padding:20px; background:var(--bg); } #acceso .card { width:100%; max-width:390px; padding:28px; margin:0; }
+#acceso h1 { font-size:1.25rem; letter-spacing:-.02em; margin:14px 0 6px; } #acceso p { font-size:.84rem; line-height:1.5; color:var(--text2); margin-bottom:16px; } #acceso p.falla { color:var(--red); margin:0 0 12px; min-height:0; } #acceso p.falla:empty { display:none; }
+#acceso .clave { font-size:1.5rem; letter-spacing:.5em; text-align:center; padding-left:.9em; } #acceso .btn { width:100%; justify-content:center; min-height:42px; } #acceso .enlace { background:none; border:none; font:inherit; font-size:.82rem; font-weight:600; color:var(--accent-text); cursor:pointer; padding:10px 0 0; display:block; margin:6px auto 0; }
+#acceso .tile { width:44px; height:44px; border-radius:12px; } #acceso .tile svg { width:22px; height:22px; }
+@media (max-width:860px) { #barra { padding:10px 16px 0; } #barra .nav-item .tile { display:none; } }
+</style>
+</head>
+<body class="theme-light">
+<div id="acceso">
+  <form class="card" id="f-clave" hidden><span class="tile" data-c="purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+    <h1>NOM-035 es confidencial</h1><p>Solo puede revisarla la persona designada. Escribe la clave de 4 dígitos.</p>
+    <div class="form-group"><label for="k-clave">Clave</label><input class="form-control clave" id="k-clave" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required></div>
+    <p class="falla" id="falla-clave" role="alert"></p><button class="btn btn-primary">Entrar</button><button type="button" class="enlace" id="olvide">Olvidé la clave</button></form>
+  <form class="card" id="f-pedir" hidden><h1 style="margin-top:0">Cambiar la clave</h1><p>Enviaremos un código a <strong>hola@srconsulting.mx</strong>. Quien lea ese correo sabrá que se pidió el cambio.</p>
+    <div class="form-group"><label for="k-rol">¿De quién es la clave?</label><select class="form-control" id="k-rol"><option value="principal">Responsable</option><option value="suplente">Suplente</option></select></div>
+    <p class="falla" id="falla-pedir" role="alert"></p><button class="btn btn-primary">Enviar código</button><button type="button" class="enlace" data-volver>Volver</button></form>
+  <form class="card" id="f-cambiar" hidden><h1 style="margin-top:0">Escribe el código</h1><p>Lo enviamos a <strong>hola@srconsulting.mx</strong>. Vence en 15 minutos. Si no aparece, revisa el correo no deseado.</p>
+    <div class="form-group"><label for="k-codigo">Código del correo</label><input class="form-control clave" id="k-codigo" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></div>
+    <div class="grid-2"><div class="form-group"><label for="k-nueva">Clave nueva</label><input class="form-control clave" id="k-nueva" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required></div>
+    <div class="form-group"><label for="k-nueva2">Repítela</label><input class="form-control clave" id="k-nueva2" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required></div></div>
+    <p class="falla" id="falla-cambiar" role="alert"></p><button class="btn btn-primary">Guardar clave</button><button type="button" class="enlace" data-volver>Volver</button></form>
+</div>
+<div id="main" hidden>
+  <div id="barra"><nav aria-label="Secciones de NOM-035">
+    <button class="nav-item active" data-ir="quejas"><span class="tile" data-c="purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>Buzón de quejas</button>
+    <button class="nav-item" data-ir="eventos"><span class="tile" data-c="pink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span>Eventos traumáticos</button>
+    <button class="nav-item" data-ir="codigos"><span class="tile" data-c="blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v7M14 20h3"/></svg></span>Códigos QR</button>
+    <button class="nav-item" data-ir="integracion"><span class="tile" data-c="green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>Eventos de integración</button>
+    <button class="nav-item" data-ir="carpeta"><span class="tile" data-c="yellow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></span>Carpeta STPS</button>
+  </nav><button type="button" class="btn btn-secondary btn-sm" id="bloquear">Bloquear</button></div>
+  <div id="content">
+    <div id="s-bandeja" class="section active">
+      <div class="grid-4" id="cifras" style="margin-bottom:16px"></div>
+      <div class="card">
+        <div class="fila-top"><div class="tabs" id="filtros" style="margin:0;border:none"></div><button class="btn btn-secondary btn-sm" id="actualizar">Actualizar</button></div>
+        <div class="table-wrap" id="tabla"></div>
+      </div>
+    </div>
+    <div id="s-integracion" class="section"></div>
+    <div id="s-carpeta" class="section"></div>
+    <div id="s-codigos" class="section">
+      <div class="info-box" id="aviso-url"></div>
+      <div class="grid-2" id="muestras"></div>
+      <form class="card" id="f-config">
+        <div class="card-title">Datos que aparecen en los carteles y en el celular</div>
+        <div class="grid-2">
+          <div class="form-group"><label for="c-centro">Centro de trabajo</label><input class="form-control" id="c-centro" required maxlength="100"></div>
+          <div class="form-group"><label for="c-dias">Plazo de respuesta (días hábiles)</label><input class="form-control" id="c-dias" type="number" min="1" max="30" required></div>
+          <div class="form-group"><label for="c-responsable">Quién recibe los reportes</label><input class="form-control" id="c-responsable" required maxlength="100"></div>
+          <div class="form-group"><label for="c-suplente">Suplente, si el reporte es sobre quien recibe</label><input class="form-control" id="c-suplente" required maxlength="100"></div>
+        </div>
+        <p class="falla" id="falla-config" role="alert"></p>
+        <div class="acciones" style="margin-top:6px"><button class="btn btn-primary">Guardar datos</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="ventana"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="v-titulo" id="detalle"></div></div>
+<div id="toast" role="status"></div>
+<div id="papel"></div>
+<script>
+if (parent === window) location.replace('/'); // solo se abre dentro del CMR
+const CORREO_CLAVE = 'hola@srconsulting.mx', DIRECCION = 'https://buzon.srconsulting.mx'; // la que llevan los códigos QR impresos: no cambiar
+document.body.className = parent.document.body.className;
+</script>
+<script src="qrcode.js"></script>
+<script src="guia.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const fecha = d => d ? d.split('-').reverse().join('/') : '—';
+const CATS = { malos_tratos:'Malos tratos', acoso:'Acoso o intimidación', hostigamiento:'Abuso de autoridad', sexual:'Acoso u hostigamiento sexual', discriminacion:'Discriminación', cargas:'Exceso de trabajo u horarios', organizacion:'Falta de apoyo o instrucciones', otra:'Otra' };
+const FREC = { una:'Una vez', varias:'Varias veces', sigue:'Sigue pasando' };
+const EVEN = { accidente:'Accidente grave', asalto:'Asalto', violencia:'Acto violento', secuestro:'Secuestro', amenazas:'Amenazas', otro:'Otro hecho grave' };
+const INST = { imss:'IMSS', privada:'Servicio privado', medico:'Médico de la empresa' };
+const EST = { recibido:['Recibido','badge-blue'], revision:['En revisión','badge-yellow'], atencion:['En atención','badge-orange'], cerrado:['Cerrado','badge-green'] };
+const badge = ([t, c]) => `<span class="badge ${c}">${t}</span>`;
+let D = { casos:[], config:{}, integracion:[], carpeta:{ datos:{}, medidas:{} } }, sucio = false, seccion = 'quejas', filtro = 'abiertos', previo = null;
+
+const nube = parent.nubeCMR(); // misma sesión que el CMR
+const RPC = { '':'nom_panel', '/caso':'nom_actualizar_caso', '/config':'nom_guardar_config', '/evento':'nom_guardar_evento', '/evento/nota':'nom_anotar_evento', '/evento/borrar':'nom_borrar_evento', '/foto':'nom_agregar_foto', '/foto/borrar':'nom_quitar_foto', '/carpeta':'nom_guardar_carpeta' };
+async function api(ruta, datos = {}){
+  const { data, error } = await nube.rpc(RPC[ruta], { b:datos });
+  if (error) { console.error(error.message); if (/^Escribe de nuevo la clave/.test(error.message)) pedirClave(error.message); throw new Error(error.code === 'P0001' ? error.message : 'No se pudo completar. Revisa tu conexión e intenta de nuevo.'); }
+  if (ruta === '/config') data.baseUrl = data.activo ? DIRECCION : '';
+  return data;
+}
+async function traer(){ const n = await api(''); n.config.baseUrl = n.config.activo ? DIRECCION : ''; D = n; await firmarFotos(); }
+function toast(m, c = 'var(--c-green)'){ const t = $('#toast'); t.textContent = m; t.style.setProperty('--dot', c); t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 3200); }
+async function cargar(){ try { await traer(); pintar(); return true; } catch (e) { toast(e.message, 'var(--c-red)'); return false; } }
+
+function habilesDesde(f){ const [a, m, d] = f.split('-').map(Number), x = new Date(a, m - 1, d), h = new Date(); h.setHours(0,0,0,0); let n = 0; while (x < h) { x.setDate(x.getDate() + 1); if (x.getDay() % 6) n++; } return n; }
+// Vencido: nadie ha respondido ni movido el reporte dentro del plazo que se prometió
+const vencido = c => c.estado === 'recibido' && !c.mensajes.some(m => m.de === 'centro') && habilesDesde(c.fecha) > D.config.dias;
+function guiaDe(c){
+  if (c.canalizacion) return ['Canalizado','badge-green'];
+  if (c.resultado) return c.resultado.valoracion ? ['Requiere valoración','badge-red'] : ['No requiere valoración','badge-green'];
+  return ['Falta cuestionario','badge-yellow'];
+}
+function pintar(){
+  document.querySelectorAll('[data-ir]').forEach(b => { const a = b.dataset.ir === seccion; b.classList.toggle('active', a); if (a) { b.setAttribute('aria-current', 'page'); b.parentNode.scrollLeft = b.offsetLeft - b.parentNode.offsetLeft - 24; } else b.removeAttribute('aria-current'); });
+  const pantalla = ['codigos','integracion','carpeta'].includes(seccion) ? seccion : 'bandeja';
+  for (const s of ['bandeja','codigos','integracion','carpeta']) $('#s-' + s).classList.toggle('active', s === pantalla);
+  ({ bandeja:pintarBandeja, codigos:pintarCodigos, integracion:pintarIntegracion, carpeta:pintarCarpeta })[pantalla]();
+}
+function pintarBandeja(){
+  const q = seccion === 'quejas', todos = D.casos.filter(c => c.tipo === (q ? 'queja' : 'evento')).sort((a, b) => b.fecha.localeCompare(a.fecha));
+  const abiertos = todos.filter(c => c.estado !== 'cerrado'), cerrados = todos.filter(c => c.estado === 'cerrado');
+  const cifra = (t, n, s) => `<div class="stat-card"><div class="stat-label">${t}</div><div class="stat-value">${n}</div><div class="stat-sub">${s}</div></div>`;
+  $('#cifras').innerHTML = cifra('Sin revisar', todos.filter(c => c.estado === 'recibido').length, 'Nadie los ha atendido aún') + cifra('En proceso', abiertos.filter(c => c.estado !== 'recibido').length, 'En revisión o atención')
+    + cifra('Fuera de plazo', abiertos.filter(vencido).length, `Más de ${D.config.dias} días hábiles sin respuesta`)
+    + (q ? cifra('Cerrados', cerrados.length, 'Con acción registrada') : cifra('Por canalizar', abiertos.filter(c => c.resultado?.valoracion && !c.canalizacion).length, 'Requieren valoración clínica'));
+  $('#filtros').innerHTML = [['abiertos','Abiertos',abiertos],['cerrados','Cerrados',cerrados]].map(([k, t, l]) => `<button class="tab-btn ${filtro === k ? 'active' : ''}" data-filtro="${k}" aria-pressed="${filtro === k}">${t} <span class="count">${l.length}</span></button>`).join('');
+  const lista = filtro === 'abiertos' ? abiertos : cerrados;
+  $('#tabla').innerHTML = !lista.length ? `<p class="vacio">${filtro === 'cerrados' ? 'Todavía no hay reportes cerrados.' : q ? 'No hay quejas abiertas. Aparecerán aquí cuando alguien escanee el código QR y envíe una.' : 'No hay eventos abiertos. Aparecerán aquí cuando alguien escanee el código QR y envíe uno.'}</p>`
+    : `<table><thead><tr><th>Folio</th><th>Recibido</th><th>${q ? 'Asunto' : 'Evento'}</th><th>${q ? 'Frecuencia' : 'Reporta'}</th>${q ? '<th>Identidad</th>' : '<th>Guía I</th>'}<th>Estado</th></tr></thead><tbody>${lista.map(c => `<tr class="fila" data-id="${c.id}"><td><button>${esc(c.folio)}</button>${c.ejemplo ? ' <span style="color:var(--text3)">ejemplo</span>' : ''}</td><td>${fecha(c.fecha)}</td><td>${q ? CATS[c.datos.categoria] : EVEN[c.datos.evento]}</td><td>${q ? FREC[c.datos.frecuencia] : esc(c.datos.nombre)}</td><td>${q ? (c.datos.nombre ? 'Con nombre' : 'Anónima') : badge(guiaDe(c))}</td><td>${badge(EST[c.estado])}${vencido(c) ? ' ' + badge(['Fuera de plazo','badge-red']) : ''}${c.estado !== 'cerrado' && c.mensajes.at(-1)?.de === 'trabajador' ? ' ' + badge(['Mensaje nuevo','badge-navy']) : ''}</td></tr>`).join('')}</tbody></table>`;
+}
+
+// ---------- Detalle ----------
+const dl = l => `<dl class="datos">${l.filter(x => x[1]).map(([t, v]) => `<div><dt>${t}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+const camposDe = c => c.tipo === 'queja'
+  ? [['Recibido', fecha(c.fecha)], ['Asunto', CATS[c.datos.categoria]], ['Frecuencia', FREC[c.datos.frecuencia]], ['Quién reporta', esc(c.datos.nombre) || 'Anónima'], ['Contacto', esc(c.datos.contacto)]]
+  : [['Recibido', fecha(c.fecha)], ['Evento', EVEN[c.datos.evento]], ['Ocurrió el', fecha(c.datos.fechaEvento)], ['Quién reporta', esc(c.datos.nombre) + (c.datos.relacion === 'yo' ? ' (lo vivió o presenció)' : ' (avisa por otra persona)')], ['Contacto', esc(c.datos.contacto)], ['Otras personas', esc(c.datos.otros)]];
+const criterio = r => `Recuerdos: ${r.ii} de 2 · Evitación: ${r.iii} de 7 · Afectación: ${r.iv} de 5`;
+function abrir(id){
+  const c = D.casos.find(x => x.id === id); if (!c) return;
+  const ev = c.tipo === 'evento', hoyStr = new Date().toLocaleDateString('en-CA');
+  $('#detalle').innerHTML = `<div class="modal-title"><span id="v-titulo">${esc(c.folio)} ${badge(EST[c.estado])}</span><button class="modal-close" data-cerrar aria-label="Cerrar">✕</button></div>
+    ${dl(camposDe(c))}<div class="relato">${esc(c.datos.texto)}</div>
+    ${c.datos.categoria === 'sexual' ? '<div class="info-box">El acoso sexual queda fuera de la NOM-035. Atiéndelo con el protocolo que exige la Ley Federal del Trabajo (artículo 132, fracción XXXI).</div>' : ''}
+    ${ev ? `<h3>Guía de Referencia I</h3>${c.resultado ? `<div class="info-box">${badge(c.resultado.valoracion ? ['Requiere valoración clínica','badge-red'] : ['No requiere valoración clínica','badge-green'])}<br><span style="display:inline-block;margin-top:7px">${criterio(c.resultado)}. Requiere valoración con 1 o más en recuerdos, 3 o más en evitación, o 2 o más en afectación.</span></div>` : `<div class="info-box">${c.datos.relacion === 'yo' ? 'Prefirió contestar después. Contáctale y pídele que vuelva a escanear el código.' : 'Quien avisa no vivió el evento. Pide a las personas mencionadas que escaneen el código y contesten el cuestionario.'}</div>`}` : ''}
+    <form id="f-caso">
+      ${ev ? `<h3>Canalización</h3><div class="grid-3"><div class="form-group"><label for="k-persona">Persona canalizada</label><input class="form-control" id="k-persona" maxlength="200" value="${esc(c.canalizacion?.persona ?? (c.datos.relacion === 'yo' ? c.datos.nombre : ''))}"></div><div class="form-group"><label for="k-inst">Institución</label><select class="form-control" id="k-inst"><option value="">Sin canalizar</option>${Object.entries(INST).map(([k, t]) => `<option value="${k}" ${c.canalizacion?.institucion === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div><div class="form-group"><label for="k-fecha">Fecha</label><input class="form-control" type="date" id="k-fecha" value="${esc(c.canalizacion?.fecha ?? hoyStr)}"></div></div>` : `
+      <h3>Conversación con quien reporta</h3><ul class="hilo">${c.mensajes.map(m => `<li><small>${m.de === 'centro' ? 'Respuesta enviada' : 'Quien reporta'} · ${fecha(m.fecha)}</small>${esc(m.texto)}</li>`).join('') || '<li>Aún no se ha respondido.</li>'}</ul>
+      <div class="form-group"><label for="k-msj">Responder (lo leerá con su folio y clave)</label><textarea class="form-control" id="k-msj" rows="3" maxlength="2000"></textarea></div>`}
+      <h3>Bitácora interna</h3><ul class="hilo">${c.bitacora.map(b => `<li><small>${fecha(b.fecha)}</small>${esc(b.texto)}</li>`).join('') || '<li>Sin acciones registradas.</li>'}</ul>
+      <div class="grid-2"><div class="form-group"><label for="k-nota">Acción realizada (no la ve quien reporta)</label><textarea class="form-control" id="k-nota" rows="2" maxlength="2000"></textarea></div>
+      <div class="form-group"><label for="k-estado">Estado</label><select class="form-control" id="k-estado">${Object.entries(EST).map(([k, [t]]) => `<option value="${k}" ${c.estado === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div></div>
+      <p class="falla" id="falla-caso" role="alert"></p>
+      <div class="acciones"><button type="button" class="btn btn-secondary" id="imprimir-caso">Imprimir expediente</button><button class="btn btn-primary">Guardar cambios</button></div>
+    </form>`;
+  $('#imprimir-caso').onclick = () => imprimirCaso(c);
+  $('#f-caso').onsubmit = async e => { e.preventDefault(); $('#falla-caso').textContent = '';
+    const b = { id, nota:$('#k-nota').value, mensaje:$('#k-msj')?.value, estado:$('#k-estado').value };
+    if (ev && $('#k-inst').value) { const k = { institucion:$('#k-inst').value, fecha:$('#k-fecha').value, persona:$('#k-persona').value.trim() }, a = c.canalizacion; if (!a || Object.keys(k).some(x => k[x] !== a[x])) b.canalizacion = k; }
+    const boton = e.submitter; if (boton) boton.disabled = true;
+    try { const n = await api('/caso', b); D.casos[D.casos.findIndex(x => x.id === id)] = n; pintar(); abrir(id); toast('Cambios guardados'); }
+    catch (x) { $('#falla-caso').textContent = x.message; if (boton) boton.disabled = false; }
+  };
+  sucio = false;
+  if (!$('#ventana').classList.contains('open')) { previo = id; $('#ventana').classList.add('open'); $('#detalle').scrollTop = 0; $('[data-cerrar]').focus(); }
+}
+function cerrar(){
+  if (sucio && !confirm('Lo que escribiste no se ha guardado. ¿Cerrar de todas formas?')) return;
+  sucio = false; $('#ventana').classList.remove('open'); $(`tr[data-id="${previo}"] button, .evento[data-evento="${previo}"]`)?.focus();
+}
+function imprimir(html){ $('#papel').innerHTML = html; window.print(); }
+function imprimirCaso(c){
+  const ev = c.tipo === 'evento', filas = camposDe(c).filter(x => x[1]);
+  if (c.resultado) filas.push(['Guía de Referencia I', (c.resultado.valoracion ? 'Requiere valoración clínica' : 'No requiere valoración clínica') + '. ' + criterio(c.resultado)]);
+  if (c.canalizacion) filas.push(['Canalización', `${esc(c.canalizacion.persona)}, ${INST[c.canalizacion.institucion]}, ${fecha(c.canalizacion.fecha)}`]);
+  filas.push(['Estado', EST[c.estado][0]]);
+  imprimir(`<div class="exp"><h1>${ev ? 'Aviso de acontecimiento traumático severo' : 'Expediente de queja'} · ${esc(c.folio)}</h1><p>${esc(D.config.centro)} · NOM-035-STPS-2018, ${ev ? 'numerales 5.5 y 6.5' : 'numeral 8.1 b)'}</p><br><table>${filas.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table><h2>Descripción</h2><p>${esc(c.datos.texto)}</p><h2>Acciones realizadas</h2>${c.bitacora.length ? `<table>${c.bitacora.map(b => `<tr><td>${fecha(b.fecha)}</td><td>${esc(b.texto)}</td></tr>`).join('')}</table>` : '<p>Sin acciones registradas.</p>'}<div class="firmas">${ev ? '<div>Nombre y firma de quien reporta</div>' : ''}<div>${esc(D.config[D.rol === 'suplente' ? 'suplente' : 'responsable'])}<br>Nombre y firma de quien atiende</div></div></div>`);
+}
+
+// ---------- Códigos ----------
+const enPrueba = () => !D.config.baseUrl;
+const base = () => DIRECCION;
+function qr(texto){ const q = qrcode(0, 'M'); q.addData(texto); q.make(); return q.createSvgTag({ cellSize:4, margin:16, scalable:true }); }
+const CARTELES = [
+  { pagina:'/quejas', nombre:'Buzón de quejas', resumen:'Quejas por malos tratos, acoso, violencia laboral o mal ambiente. Pueden ser anónimas.', titulo:'¿Algo no está bien en tu trabajo?', texto:'Malos tratos, acoso, amenazas o exceso de trabajo. Escanea el código y cuéntanos.', puntos:() => ['Puede ser anónimo','No tienes que instalar nada',`Respuesta en máximo ${D.config.dias} días hábiles`], norma:'numeral 8.1 b)' },
+  { pagina:'/evento', nombre:'Eventos traumáticos severos', resumen:'Accidentes graves, asaltos, secuestros o amenazas. Incluye el cuestionario de la Guía I.', titulo:'¿Viviste un accidente grave, un asalto o una amenaza?', texto:'Si ocurrió en el trabajo o por motivo de él, repórtalo para recibir atención.', puntos:() => ['En una emergencia, primero llama al 911','Tus datos son confidenciales','Te canalizamos si necesitas atención'], norma:'numeral 5.5' }];
+function pintarCodigos(){
+  const b = base();
+  $('#aviso-url').innerHTML = enPrueba() ? '<strong>El buzón todavía no está en servicio.</strong> Escribe abajo el nombre de quien recibe los reportes y el de su suplente.' + (D.clave_suplente ? '' : ' También falta crear la clave del suplente: toca Bloquear, luego Olvidé la clave, y elige Suplente.') + ' Mientras tanto, los carteles salen marcados como prueba.' : 'El buzón está en servicio. Escanea cada código una vez antes de imprimir.';
+  $('#f-config').querySelector('.btn-primary').hidden = D.rol !== 'principal';
+  $('#muestras').innerHTML = !b ? '' : CARTELES.map((c, i) => `<div class="card"><div class="card-title">${c.nombre}</div><div class="muestra">${qr(b + c.pagina)}<div><p>${c.resumen}</p><p><a href="${esc(b + c.pagina)}" target="_blank" rel="noopener">${esc((b + c.pagina).replace(/^https?:\/\//, ''))}</a></p><button class="btn btn-primary btn-sm" data-cartel="${i}">Imprimir cartel</button></div></div></div>`).join('');
+  if (!$('#f-config').contains(document.activeElement)) for (const k of ['centro','responsable','suplente','dias']) $('#c-' + k).value = D.config[k];
+}
+function imprimirCartel(c){
+  const u = base() + c.pagina;
+  imprimir(`<div class="cartel"><div class="alto"><p>${esc(D.config.centro)}</p><h1>${c.titulo}</h1></div><div class="medio"><p>${c.texto}</p>${qr(u)}<p class="url">${esc(u.replace(/^https?:\/\//, ''))}</p><ul>${c.puntos().map(p => `<li>${p}</li>`).join('')}</ul></div><div class="bajo">${enPrueba() ? '<p class="prueba">PRUEBA: no colocar en el centro de trabajo</p>' : ''}NOM-035-STPS-2018, ${c.norma}</div></div>`);
+}
+
+// ---------- Eventos de la página ----------
+document.addEventListener('click', e => {
+  const t = s => e.target.closest(s); let x;
+  if (x = t('[data-ir]')) { seccion = x.dataset.ir; filtro = 'abiertos'; pintar(); }
+  else if (x = t('[data-filtro]')) { filtro = x.dataset.filtro; pintar(); }
+  else if (x = t('[data-evento]')) verEvento(x.dataset.evento);
+  else if (x = t('.fila')) abrir(x.dataset.id);
+  else if (x = t('[data-cartel]')) imprimirCartel(CARTELES[x.dataset.cartel]);
+  else if (t('[data-cerrar]') || e.target.id === 'ventana') cerrar();
+});
+document.addEventListener('keydown', e => {
+  if (!$('#ventana').classList.contains('open')) return;
+  if (e.key === 'Escape') cerrar();
+  if (e.key === 'Tab') { const f = [...$('#detalle').querySelectorAll('button,input,select,textarea,summary')], a = f[0], z = f.at(-1); if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } }
+});
+$('#detalle').addEventListener('input', () => { sucio = true; });
+$('#actualizar').onclick = async () => { if (await cargar()) toast('Bandeja actualizada'); };
+$('#f-config').onsubmit = async e => { e.preventDefault(); $('#falla-config').textContent = ''; try { D.config = await api('/config', Object.fromEntries(['centro','responsable','suplente','dias'].map(k => [k, $('#c-' + k).value]))); document.activeElement.blur(); pintar(); toast('Datos guardados'); } catch (x) { $('#falla-config').textContent = x.message; } };
+</script>
+<script src="integracion.js"></script>
+<script src="carpeta.js"></script>
+<script>
+setInterval(() => { if (dentro && document.visibilityState === 'visible' && !$('#ventana').classList.contains('open') && ['quejas','eventos'].includes(seccion)) cargar(); }, 60000);
+// ---------- Clave ----------
+let dentro = false, ultimo = Date.now(), correoAparte = null;
+const ver = id => { $('#acceso').hidden = !id; $('#main').hidden = !!id; for (const f of ['f-clave','f-pedir','f-cambiar']) { $('#' + f).hidden = f !== id; if (f !== id) $('#' + f).reset(); } document.querySelectorAll('#acceso .falla').forEach(x => x.textContent = ''); if (id) $('#' + id).querySelector('input,select').focus(); };
+function pedirClave(aviso = ''){
+  dentro = false;
+  if (!sucio) { D = { casos:[], config:{}, integracion:[], carpeta:{ datos:{}, medidas:{} } }; $('#ventana').classList.remove('open'); for (const s of ['#detalle','#tabla','#cifras','#s-integracion','#s-carpeta','#muestras','#papel']) $(s).innerHTML = ''; }
+  $('#ventana').style.display = 'none'; ver('f-clave'); $('#falla-clave').textContent = aviso;
+}
+const bloquear = aviso => { if (dentro) nube.rpc('nom_salir', { b:{} }).then(() => {}); pedirClave(aviso); };
+async function enviar(e, falla, hacer){ e.preventDefault(); const b = e.submitter || e.target.querySelector('.btn-primary'); b.disabled = true; $(falla).textContent = '';
+  try { await hacer(); } catch (x) { $(falla).textContent = x.message; } b.disabled = false; }
+const SIN_RED = 'No se pudo completar. Revisa tu conexión e intenta de nuevo.';
+$('#f-clave').onsubmit = e => enviar(e, '#falla-clave', async () => {
+  const { data, error } = await nube.rpc('nom_entrar', { b:{ clave:$('#k-clave').value } }); $('#k-clave').value = '';
+  if (error) throw new Error(SIN_RED); if (!data.ok) { $('#k-clave').focus(); throw new Error(data.mensaje); }
+  await traer(); dentro = true; ultimo = Date.now(); ver(null); $('#ventana').style.display = ''; pintar();
+});
+$('#olvide').onclick = () => ver('f-pedir');
+document.querySelectorAll('[data-volver]').forEach(b => b.onclick = () => ver('f-clave'));
+$('#f-pedir').onsubmit = e => enviar(e, '#falla-pedir', async () => {
+  correoAparte ??= parent.nubeAparte(); const rol = $('#k-rol').value;
+  const { error } = await correoAparte.auth.signInWithOtp({ email:CORREO_CLAVE, options:{ shouldCreateUser:false } });
+  if (error) { console.error(error.code, error.message); throw new Error(error.status === 429 ? 'Ya se pidió un código hace poco. Espera unos minutos.' : 'No se pudo enviar el correo. Intenta más tarde.'); }
+  ver('f-cambiar'); $('#f-cambiar').dataset.rol = rol;
+});
+let codigoOk = '';
+$('#f-cambiar').onsubmit = e => enviar(e, '#falla-cambiar', async () => {
+  const token = $('#k-codigo').value, clave = $('#k-nueva').value;
+  if (clave !== $('#k-nueva2').value) throw new Error('Las claves no coinciden.');
+  if (codigoOk !== token) { const { error } = await correoAparte.auth.verifyOtp({ email:CORREO_CLAVE, token, type:'email' }); if (error) throw new Error('El código no es correcto o ya venció.'); codigoOk = token; } // el código sirve una sola vez
+  const { error } = await correoAparte.rpc('nom_cambiar_clave', { b:{ rol:$('#f-cambiar').dataset.rol, clave } });
+  if (error) throw new Error(error.code === 'P0001' ? error.message : SIN_RED);
+  await correoAparte.auth.signOut({ scope:'local' }); codigoOk = ''; ver('f-clave'); toast('Clave cambiada. Ya puedes entrar con ella');
+});
+$('#bloquear').onclick = () => bloquear();
+for (const ev of ['pointerdown','keydown','input']) document.addEventListener(ev, () => { ultimo = Date.now(); }, true);
+setInterval(() => { if (dentro && Date.now() - ultimo > 600000) bloquear('Se bloqueó por 10 minutos sin uso.'); }, 15000);
+// Lo usa el CMR al cambiar de sección
+window.puedeSalir = () => !sucio || !$('#ventana').classList.contains('open') || confirm('Hay cambios sin guardar en NOM-035 y se perderán. ¿Salir?');
+window.salirDeNom = () => { sucio = false; bloquear(); };
+ver('f-clave');
+</script>
+</body>
+</html>
